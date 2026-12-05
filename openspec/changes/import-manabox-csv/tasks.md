@@ -1,0 +1,19 @@
+# Tasks: import-manabox-csv
+
+## 1. Importação Manabox
+
+- [ ] 1.1 Parser do CSV do Manabox (edição, foil, condição, idioma, quantidade).
+- [ ] 1.2 Resumo prévio: o que será criado, atualizado ou ignorado, com motivo das linhas não reconhecidas.
+- [ ] 1.3 Importar o CSV real com 642 cartas e validar edição, foil, condição e idioma (CA-IMP-01).
+- [ ] 1.4 Desfazer a importação enquanto for o lote mais recente daquele tipo.
+
+## 2. Exportação
+
+- [ ] 2.1 Exportação CSV/JSON da coleção (todos os atributos) e dos decks (formato, comandante, alocações).
+- [ ] 2.2 Validar que a exportação pode ser reimportada sem perda de atributos (CA-IMP-03).
+- [ ] 2.3 Validar que a exportação não contém senhas, credenciais ou dados de outros usuários.
+
+## 3. Validação
+
+- [ ] 3.1 Testar lote parcial: usuário vê exatamente o que entrou e o que falhou.
+- [ ] 3.2 Rodar `openspec validate`.
