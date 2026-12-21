@@ -5,11 +5,102 @@
   },
   "Home": {
     "title": "Sua coleção de Magic, organizada",
-    "status": "O app está em construção. As contas e a coleção chegam nas próximas etapas."
+    "signUp": "Criar conta",
+    "signIn": "Entrar"
   },
   "NotFound": {
     "title": "Página não encontrada",
     "description": "O endereço pode estar errado ou a página pode ter mudado de lugar.",
     "backHome": "Voltar ao início"
+  },
+  "Header": {
+    "signOut": "Sair"
+  },
+  "Collection": {
+    "title": "Sua coleção",
+    "empty": "Sua coleção está vazia.",
+    "next": "Em breve você poderá importar suas cartas ou escaneá-las com a câmera."
+  },
+  "Account": {
+    "fields": {
+      "email": "E-mail",
+      "username": "Nome de usuário",
+      "usernameHint": "De {min} a {max} caracteres: letras sem acento, números, ponto ou sublinhado.",
+      "password": "Senha",
+      "newPassword": "Nova senha",
+      "passwordHint": "Pelo menos {min} caracteres."
+    },
+    "submitting": "Enviando…",
+    "signUp": {
+      "title": "Criar conta",
+      "submit": "Criar conta",
+      "haveAccount": "Já tem conta?",
+      "signIn": "Entrar",
+      "doneTitle": "Confira seu e-mail",
+      "done": "Enviamos uma mensagem para {email}. Abra o link dela para confirmar o cadastro; ele vale por 1 hora."
+    },
+    "signIn": {
+      "title": "Entrar",
+      "submit": "Entrar",
+      "forgot": "Esqueci minha senha",
+      "noAccount": "Ainda não tem conta?",
+      "signUp": "Criar conta",
+      "verified": "E-mail confirmado. Agora é só entrar.",
+      "badLink": "Este link de confirmação não vale mais. Entre com seu e-mail e senha para receber outro.",
+      "passwordChanged": "Senha alterada. Entre com a nova senha."
+    },
+    "resend": {
+      "action": "Reenviar e-mail de confirmação",
+      "done": "Se o cadastro ainda não foi confirmado, enviamos um novo link."
+    },
+    "forgot": {
+      "title": "Recuperar senha",
+      "intro": "Informe o e-mail da sua conta para receber um link e criar uma nova senha.",
+      "submit": "Enviar link",
+      "done": "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Ele vale por 1 hora.",
+      "back": "Voltar para entrar"
+    },
+    "reset": {
+      "title": "Criar nova senha",
+      "submit": "Salvar nova senha",
+      "badLink": "Este link não vale mais. Peça outro para continuar.",
+      "requestAnother": "Pedir outro link"
+    }
+  },
+  "Errors": {
+    "invalidEmail": "Informe um e-mail válido.",
+    "usernameTaken": "Este nome de usuário já está em uso. Escolha outro.",
+    "usernameLength": "O nome de usuário deve ter de {min} a {max} caracteres.",
+    "usernameInvalid": "Use só letras sem acento, números, ponto ou sublinhado no nome de usuário.",
+    "passwordRequired": "Informe sua senha.",
+    "passwordShort": "A senha deve ter pelo menos {min} caracteres.",
+    "passwordLong": "A senha deve ter no máximo {max} caracteres.",
+    "badCredentials": "E-mail ou senha incorretos.",
+    "emailNotVerified": "Confirme seu e-mail antes de entrar.",
+    "badLink": "Este link não vale mais. Peça outro.",
+    "tooMany": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    "signUpFailed": "Não foi possível criar a conta. Tente de novo ou escolha outro nome de usuário.",
+    "generic": "Algo deu errado. Verifique sua conexão e tente de novo."
+  },
+  "Emails": {
+    "greeting": "Olá, {username}!",
+    "verifyEmail": {
+      "subject": "Confirme seu e-mail no Magic Collectools",
+      "body": "Falta um passo para usar sua conta: abra o link abaixo para confirmar este e-mail. Ele vale por 1 hora.",
+      "action": "Confirmar e-mail",
+      "footer": "Se você não criou esta conta, ignore esta mensagem e não abra o link."
+    },
+    "resetPassword": {
+      "subject": "Crie uma nova senha no Magic Collectools",
+      "body": "Recebemos um pedido para trocar a senha da sua conta. Abra o link abaixo para criar uma nova. Ele vale por 1 hora.",
+      "action": "Criar nova senha",
+      "footer": "Se não foi você, ignore esta mensagem. Sua senha continua a mesma."
+    },
+    "existingAccount": {
+      "subject": "Você já tem conta no Magic Collectools",
+      "body": "Alguém tentou criar uma conta com este e-mail, mas ele já está cadastrado. Se foi você, entre com sua senha ou recupere-a pelo link abaixo.",
+      "action": "Entrar",
+      "footer": "Se não foi você, ignore esta mensagem. Nada mudou na sua conta."
+    }
   }
 }

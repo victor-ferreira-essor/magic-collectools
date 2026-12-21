@@ -23,6 +23,8 @@ export default defineConfig({
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: "./tests/integration/setup.ts",
           fileParallelism: false,
+          // O hash de senha é lento de propósito; em máquina ocupada, 5 s não bastam.
+          testTimeout: 30_000,
         },
       },
     ],
