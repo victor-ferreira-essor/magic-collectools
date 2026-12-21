@@ -43,16 +43,16 @@
 
 ## 5. PR 4: contas com e-mail e senha
 
-- [ ] 5.1 Criar a migration das tabelas de usuário, sessão, conta, verificação e rate limit. Verificar: migration aplicada em banco vazio e índice único em `username` confirmado por teste.
-- [ ] 5.2 [P2] Implementar `sendMail()` por SMTP e os modelos de mensagem, com textos no catálogo `pt-BR`. Verificar: teste lê a mensagem no Mailpit, e nenhum link aparece nos logs.
-- [ ] 5.3 Implementar cadastro com e-mail, senha e nome de usuário. Verificar: testes cobrem nome duplicado com outra caixa de letras (CA-AUT-02), dois cadastros simultâneos com o mesmo nome e e-mail já existente sem revelar a conta.
-- [ ] 5.4 Implementar a verificação de e-mail, com reenvio. Verificar: login recusado antes da confirmação e aceito depois, chegando a uma coleção vazia (CA-AUT-01).
-- [ ] 5.5 Implementar login, logout e expiração de sessão, com login por nome de usuário desligado. Verificar: testes cobrem sessão encerrada, sessão expirada e a rota desligada.
-- [ ] 5.6 Implementar a recuperação de senha. Verificar: a senha antiga e as sessões abertas deixam de funcionar (CA-AUT-03), e link usado ou vencido é recusado.
-- [ ] 5.7 Criar `requireUser()` e aplicá-la às rotas protegidas. Verificar: chamadas sem sessão direto à API recebem 401, sem passar pelo `proxy.ts`.
-- [ ] 5.8 Ativar o rate limit com armazenamento no banco. Verificar: tentativas repetidas de login recebem 429, e um `X-Forwarded-For` forjado não contorna o limite.
-- [ ] 5.9 Garantir que senhas não vazem. Verificar: teste confere que o banco só tem o hash e que a senha não aparece em logs nem em respostas (REQ-AUT-06).
-- [ ] 5.10 Confirmar que não há Google OAuth. Verificar: nenhum provider social configurado e nenhum botão ou variável correspondente.
+- [x] 5.1 Criar a migration das tabelas de usuário, sessão, conta, verificação e rate limit. Verificar: migration aplicada em banco vazio e índice único em `username` confirmado por teste.
+- [x] 5.2 [P2] Implementar `sendMail()` por SMTP e os modelos de mensagem, com textos no catálogo `pt-BR`. Verificar: teste lê a mensagem no Mailpit, e nenhum link aparece nos logs.
+- [x] 5.3 Implementar cadastro com e-mail, senha e nome de usuário. Verificar: testes cobrem nome duplicado com outra caixa de letras (CA-AUT-02), dois cadastros simultâneos com o mesmo nome e e-mail já existente sem revelar a conta.
+- [x] 5.4 Implementar a verificação de e-mail, com reenvio. Verificar: login recusado antes da confirmação e aceito depois, chegando a uma coleção vazia (CA-AUT-01).
+- [x] 5.5 Implementar login, logout e expiração de sessão, com login por nome de usuário desligado. Verificar: testes cobrem sessão encerrada, sessão expirada e a rota desligada.
+- [x] 5.6 Implementar a recuperação de senha. Verificar: a senha antiga e as sessões abertas deixam de funcionar (CA-AUT-03), e link usado ou vencido é recusado.
+- [x] 5.7 Criar `requireUser()` e aplicá-la às rotas protegidas. Verificar: chamadas sem sessão direto à API recebem 401, sem passar pelo `proxy.ts`.
+- [x] 5.8 Ativar o rate limit com armazenamento no banco. Verificar: tentativas repetidas de login recebem 429, e um `X-Forwarded-For` forjado não contorna o limite.
+- [x] 5.9 Garantir que senhas não vazem. Verificar: teste confere que o banco só tem o hash e que a senha não aparece em logs nem em respostas (REQ-AUT-06).
+- [x] 5.10 Confirmar que não há Google OAuth. Verificar: nenhum provider social configurado e nenhum botão ou variável correspondente.
 
 ## 6. PR 5: PWA e base offline
 

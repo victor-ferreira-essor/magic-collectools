@@ -104,7 +104,7 @@ sozinho. As migrations são SQL versionado em `prisma/migrations`.
 | Usuário único (REQ-AUT-04) | Índice único no banco. O nome é normalizado para minúsculas: `Victor` e `victor` são o mesmo |
 | Hash (REQ-AUT-06) | scrypt, padrão da biblioteca, nativo do Node |
 | Sessões (REQ-AUT-07) | Cookie `HttpOnly`, `Secure` em HTTPS e `SameSite=Lax`; 30 dias, renovados com o uso; botão "Sair" |
-| Força bruta | Rate limit no banco, com os cabeçalhos de IP do proxy configurados explicitamente |
+| Força bruta | Rate limit no banco. O IP só é lido do cabeçalho definido em `TRUSTED_IP_HEADER`; sem ele, o limite soma todos os acessos |
 
 Regras do projeto:
 
@@ -114,7 +114,13 @@ Regras do projeto:
   identificador público (CA-AUT-02).
 - **Senha:** de 8 a 128 caracteres, sem regras de composição.
 - **A autorização acontece no servidor,** em uma função `requireUser()` chamada por toda leitura ou
-  escrita. O `proxy.ts` do Next só redireciona, nunca protege (REQ-NF-05).
+  escrita, ou `withUser()` nas rotas de API (REQ-NF-05). Não há `proxy.ts`: `requireUser()` já leva
+  ao login.
+- **Nenhum cabeçalho de IP é confiável por padrão.** O Next repassa um `X-Forwarded-For` enviado pelo
+  próprio cliente, e confiar nele anularia o limite. Ao publicar atrás de um proxy, é preciso definir
+  `TRUSTED_IP_HEADER`; sem isso, muitas tentativas de uma pessoa bloqueiam o login de todas por até
+  um minuto.
+- **Links de recuperação não ficam legíveis no banco:** o identificador é guardado com hash.
 
 **Alternativas:**
 - *Auth.js/NextAuth (citado na stack proposta):* a v5 segue em beta e a v4 é a estável. O projeto
