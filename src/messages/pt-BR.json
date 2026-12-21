@@ -1,0 +1,15 @@
+{
+  "App": {
+    "name": "Magic Collectools",
+    "description": "Organize sua coleção e seus decks de Magic: The Gathering no computador e no celular."
+  },
+  "Home": {
+    "title": "Sua coleção de Magic, organizada",
+    "status": "O app está em construção. As contas e a coleção chegam nas próximas etapas."
+  },
+  "NotFound": {
+    "title": "Página não encontrada",
+    "description": "O endereço pode estar errado ou a página pode ter mudado de lugar.",
+    "backHome": "Voltar ao início"
+  }
+}

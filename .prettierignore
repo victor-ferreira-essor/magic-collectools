@@ -1,0 +1,12 @@
+# Documentos têm quebra de linha própria
+*.md
+docs/
+openspec/
+
+# Gerados
+.next/
+next-env.d.ts
+package-lock.json
+src/generated/
+playwright-report/
+test-results/

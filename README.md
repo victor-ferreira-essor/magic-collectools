@@ -2,7 +2,7 @@
 
 Organizador de coleção e decks de **Magic: The Gathering** — no PC, pelo navegador, e no celular, por app instalado — com scan contínuo pela câmera e valor da coleção em reais.
 
-> **Status atual:** MVP aprovado em 04/12/2026. **Ainda não há código neste repositório** — só especificação, rascunho de alinhamento e a estrutura inicial. A primeira change de implementação é a `mvp-foundation` (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
+> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, com uma página inicial, e o Docker com banco; contas e PWA entram nos próximos PRs dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
 
 ## O problema
 
@@ -81,7 +81,12 @@ magic-collectools/
 ├── README.md                 # este arquivo
 ├── .env.example              # variáveis de ambiente (sem valores reais)
 ├── .gitignore
-├── docker-compose.yml        # PostgreSQL; serviço do app entra na mvp-foundation
+├── Dockerfile                # imagens do app e das migrations
+├── docker-compose.yml        # banco, migrations, app e e-mail local
+├── .github/workflows/        # CI: qualidade, integração, ponta a ponta, Docker, segredos e specs
+├── prisma/                   # schema e migrations do banco
+├── src/                      # código do app (rotas, componentes, servidor, textos)
+├── tests/                    # testes de integração e ponta a ponta
 ├── docs/
 │   ├── README.md             # o que há em docs/
 │   ├── mvp-draft.md          # rascunho de alinhamento (histórico)
@@ -116,20 +121,119 @@ magic-collectools/
 
 ## Como rodar
 
-> **Ainda não é possível rodar o app: não há código, Dockerfile nem `package.json` neste repositório.** Eles serão criados pela change `mvp-foundation`.
+> Por enquanto o app só tem a página inicial. As contas e o PWA chegam nos próximos PRs da `mvp-foundation`.
 
-Pré-requisitos (para quando a fundação existir):
+Há dois jeitos, conforme o que você quer fazer:
 
-- Docker e Docker Compose (para o PostgreSQL e, depois, para o app)
-- Node.js 22.20+ (versão exigida pela CLI do OpenSpec) e npm
-- Git
+| Situação | Como rodar |
+|---|---|
+| Mudar o código e ver o resultado na hora | [Durante o desenvolvimento](#durante-o-desenvolvimento): app no Node.js, banco e e-mail no Docker |
+| Só usar o app, ou conferir a versão de produção | [Tudo no Docker](#tudo-no-docker), sem precisar de Node.js |
 
-Passos previstos (a confirmar na `mvp-foundation`):
+### Preparação (uma vez)
 
-1. Clonar o repositório e entrar na pasta.
-2. Copiar `.env.example` para `.env` e preencher com valores locais (nunca commitar o `.env`).
-3. Subir o banco com `docker compose up -d db`.
-4. Rodar as migrations e subir o app — comandos a definir na `mvp-foundation`.
+Você precisa de Git, Docker com Docker Compose e, para desenvolver, Node.js 24 (versão em `.nvmrc`).
+
+Na pasta do projeto, crie o `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Abra o arquivo e preencha os dois campos marcados com `PREENCHA`, `POSTGRES_PASSWORD` e `BETTER_AUTH_SECRET`; ele sugere como gerar cada valor. Nunca commite o `.env`.
+
+### Durante o desenvolvimento
+
+Na primeira vez, e sempre que as dependências mudarem:
+
+```bash
+npm ci
+```
+
+No dia a dia, suba o banco e o e-mail, aplique as migrations e inicie o app:
+
+```bash
+docker compose up -d --wait db mailpit
+npm run db:deploy
+npm run dev
+```
+
+| Endereço | O que é |
+|---|---|
+| http://localhost:3000 | App; as mudanças no código aparecem sozinhas |
+| http://localhost:3000/api/health | Mostra `{"status":"ok"}` se o app alcança o banco |
+| http://localhost:8025 | E-mails enviados pelo app, que não saem da máquina |
+
+Para encerrar, use `Ctrl+C` no app e `docker compose stop` para o banco e o e-mail.
+
+Antes de enviar o código, rode as verificações do CI:
+
+```bash
+npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:integration
+```
+
+```bash
+npm run build && npm run test:e2e
+```
+
+O segundo comando precisa do navegador de testes. Instale-o uma vez com `npx playwright install chromium` (no Linux, acrescente `--with-deps` se faltarem bibliotecas).
+
+### Tudo no Docker
+
+```bash
+docker compose up -d --build --wait app mailpit
+```
+
+Isso sobe o banco, aplica as migrations e abre o app em http://localhost:3000. É a versão de produção: para ver uma mudança no código, rode o comando de novo.
+
+Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose stop app`, porque os dois usam a porta 3000.
+
+### Comandos úteis do Docker
+
+| Comando | O que faz |
+|---|---|
+| `docker compose ps` | Mostra o que está rodando |
+| `docker compose logs -f app` | Acompanha os logs do app (troque `app` por `db`, `migrate` ou `mailpit`) |
+| `docker compose exec db psql -U magic magic_collectools` | Abre o banco no terminal |
+| `docker compose stop` | Para tudo, sem remover nada |
+| `docker compose down` | Remove os containers e **mantém os dados** |
+| `docker compose down -v` | Remove os containers e **apaga os dados do banco** |
+
+### Problemas comuns
+
+- **"Variáveis de ambiente com problema":** falta preencher algo no `.env`; a mensagem diz qual variável.
+- **`/api/health` responde `unavailable`:** o banco está parado ou a senha não confere. Veja `docker compose ps`.
+- **A senha do banco não é aceita:** ela é gravada na primeira subida, e mudar o `.env` depois não a altera. Volte à senha antiga ou, se puder perder os dados, recrie o banco com `docker compose down -v`.
+- **Porta ocupada:** defina `APP_PORT` (só no Docker), `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`. Para o `npm run dev`, use `npm run dev -- --port 3001`.
+
+### Se o seu `.env` é anterior ao Docker do app
+
+Compare-o com o `.env.example` atual e:
+
+1. renomeie `NEXTAUTH_SECRET` para `BETTER_AUTH_SECRET` e `NEXTAUTH_URL` para `BETTER_AUTH_URL`;
+2. apague `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
+3. preencha `EMAIL_SERVER_HOST`, `EMAIL_SERVER_PORT` e `EMAIL_FROM` com os valores do exemplo;
+4. **mantenha a senha do banco**: ela foi gravada no volume na primeira subida.
+
+### Comandos do projeto
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Sobe o app com recarga automática |
+| `npm run build` | Gera o build de produção |
+| `npm run start` | Serve o build de produção |
+| `npm run lint` | ESLint, que também recusa texto fixo nas telas |
+| `npm run format` | Formata o código com Prettier |
+| `npm run format:check` | Confere a formatação, sem alterar arquivos |
+| `npm run typecheck` | Confere os tipos |
+| `npm test` | Testes de unidade |
+| `npm run test:integration` | Testes com PostgreSQL, em um banco separado com sufixo `_test` |
+| `npm run test:e2e` | Testes ponta a ponta; exige `npm run build` antes, sempre que o código mudar |
+| `npm run db:migrate` | Cria e aplica uma migration a partir do `schema.prisma` |
+| `npm run db:deploy` | Aplica as migrations pendentes |
+| `./scripts/testar-compose.sh` | Testa a subida do Docker do zero, isolada do ambiente local |
+
+Os textos da interface ficam em `src/messages/pt-BR.json`, nunca escritos direto nos componentes.
 
 ## Como contribuir
 
@@ -172,7 +276,7 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 - [ ] Os requisitos da spec têm cenário Dado/Quando/Então e cobrem o que o código faz?
 - [ ] O código implementa **só** o que a change aprovou — sem extras, sem "aproveitar para" mudar outra coisa?
 - [ ] Nenhum segredo foi commitado? (Veja a seção abaixo.)
-- [ ] Lint, testes e build passam? (A definir na `mvp-foundation`: GitHub Actions para lint/teste/build a cada push.)
+- [ ] Lint, formatação, tipos, testes e build passam? (O GitHub Actions confere a cada push.)
 - [ ] O comportamento foi testado com dados reais quando a spec exige — por exemplo, o scan deve ser testado com cartas reais antes de fechar o MVP.
 - [ ] A documentação afetada foi atualizada (README, `docs/` ou a própria spec)?
 
@@ -206,7 +310,6 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 - Destino e domínio do deploy.
 - Bloqueio de usuários (hoje só existe remoção de amizade).
 - Detalhamento fino de wishlist, trocas/vendas e estatísticas (será definido nas changes dessas funcionalidades).
-- Comandos exatos de como rodar o app, lint/teste/build e CI (a definir na `mvp-foundation`).
 
 ## Links
 
