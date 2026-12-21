@@ -1,36 +1,10 @@
-import { randomUUID } from "node:crypto";
-
-import type { Page } from "@playwright/test";
-
 import messages from "../../src/messages/pt-BR.json" with { type: "json" };
 import { waitForMail } from "../support/mailpit";
 
+import { heading, newPerson, signIn, signUp } from "./account-steps";
 import { expect, test } from "./fixtures";
 
 const { Account, Collection, Emails, Errors, Header } = messages;
-const PASSWORD = "senha-original-123";
-
-function newPerson() {
-  const id = randomUUID().slice(0, 8);
-  return { username: `Pessoa_${id}`, email: `${id}@example.com`, password: PASSWORD };
-}
-type Person = ReturnType<typeof newPerson>;
-
-async function signUp(page: Page, person: Person) {
-  await page.goto("/criar-conta");
-  await page.getByLabel(Account.fields.username).fill(person.username);
-  await page.getByLabel(Account.fields.email).fill(person.email);
-  await page.getByLabel(Account.fields.password).fill(person.password);
-  await page.getByRole("button", { name: Account.signUp.submit }).click();
-}
-
-async function signIn(page: Page, { email }: Person, password = PASSWORD) {
-  await page.getByLabel(Account.fields.email).fill(email);
-  await page.getByLabel(Account.fields.password).fill(password);
-  await page.getByRole("button", { name: Account.signIn.submit }).click();
-}
-
-const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
 test("criar conta, confirmar o e-mail, entrar e sair", async ({ page }) => {
   const person = newPerson();

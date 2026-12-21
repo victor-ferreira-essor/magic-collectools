@@ -1,0 +1,230 @@
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+
+import type { BrowserContext, Page } from "@playwright/test";
+
+import messages from "../../src/messages/pt-BR.json" with { type: "json" };
+
+import { enterAsNewPerson } from "./account-steps";
+import { expect, test as base } from "./fixtures";
+
+const { App, Header, Offline } = messages;
+
+/** Servidor de imagens de mentira, em outra origem, como o do Scryfall. */
+const test = base.extend<{ images: { url: (name: string) => string; failing: Set<string> } }>({
+  images: async ({}, provide) => {
+    const image = readFileSync("public/icon-192.png");
+    const failing = new Set<string>();
+    const server = createServer((request, response) => {
+      response.setHeader("Access-Control-Allow-Origin", "*");
+      if (failing.has(request.url!.slice(1))) return response.writeHead(503).end();
+      response.writeHead(200, { "Content-Type": "image/png" }).end(image);
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    await provide({ url: (name) => `http://127.0.0.1:${port}/${name}`, failing });
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  },
+});
+
+/** Acrescenta cartas de exemplo à resposta real da API, que ainda não tem coleção. */
+async function useSampleCards(context: BrowserContext, imageUrl: (name: string) => string) {
+  const card = (id: string, name: string, quantity: number) => ({
+    id,
+    name,
+    setName: "Edição de exemplo",
+    quantity,
+    imageUrl: imageUrl(id),
+  });
+  await context.route("**/api/colecao", async (route) => {
+    const response = await route.fetch();
+    if (!response.ok()) return route.fulfill({ response });
+    const cards = [card("1", "Relâmpago", 4), card("2", "Anel Solar", 1)];
+    await route.fulfill({ response, json: { ...(await response.json()), cards } });
+  });
+}
+
+const fill = (text: string, values: Record<string, unknown>) =>
+  text.replace(/\{(\w+)\}/g, (_match, key: string) => String(values[key]));
+const imagesReady = (ready: number, total: number) => fill(Offline.images, { ready, total });
+
+const imageCaches = (page: Page) =>
+  page.evaluate(async () => (await caches.keys()).filter((name) => name.startsWith("imagens")));
+
+/** Espera o service worker instalar tudo e assumir a página. */
+const appInstalled = (page: Page) =>
+  page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+test("sem rede, abre a coleção, busca e mostra uma carta com imagem", async ({
+  page,
+  context,
+  images,
+}) => {
+  await useSampleCards(context, images.url);
+  await enterAsNewPerson(page);
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+  await appInstalled(page);
+  await page.close();
+
+  await context.setOffline(true);
+  const offline = await context.newPage();
+  await offline.goto("/colecao");
+
+  await expect(offline).toHaveURL("/offline");
+  await expect(offline.getByText(Offline.noConnection, { exact: true })).toBeVisible();
+  await expect(offline.getByRole("listitem")).toHaveCount(2);
+
+  await offline.getByLabel(Offline.search).fill("RELAMP");
+  await expect(offline.getByRole("listitem")).toHaveCount(1);
+  await offline.getByRole("button", { name: /Relâmpago/ }).click();
+
+  const image = offline.getByRole("dialog").getByRole("img", { name: "Relâmpago" });
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+    .toBeGreaterThan(0);
+  await offline.getByRole("button", { name: Offline.close }).click();
+  await expect(offline.getByRole("dialog")).toHaveCount(0);
+});
+
+test("mostra quantas imagens faltam e completa ao tentar de novo", async ({
+  page,
+  context,
+  images,
+}) => {
+  images.failing.add("2");
+  await useSampleCards(context, images.url);
+  await enterAsNewPerson(page);
+  await expect(page.getByText(`${imagesReady(1, 2)} Falta 1 imagem.`)).toBeVisible();
+
+  images.failing.clear();
+  await page.getByRole("button", { name: Offline.retry }).click();
+
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+  await expect(page.getByRole("button", { name: Offline.retry })).toHaveCount(0);
+});
+
+test("não guarda páginas com sessão nem respostas da API", async ({ page, context, images }) => {
+  await useSampleCards(context, images.url);
+  const { username } = await enterAsNewPerson(page);
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+  await appInstalled(page);
+  await page.reload();
+  await page.goto("/");
+  await expect(page).toHaveURL("/colecao");
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+
+  const entries = await page.evaluate(async () => {
+    const found: { url: string; text: string }[] = [];
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        const response = await cache.match(request);
+        found.push({ url: request.url, text: (await response?.text()) ?? "" });
+      }
+    }
+    return found;
+  });
+
+  const allowed = /^\/(_next\/static\/|offline$|icon-[\w-]+\.png$)/;
+  const sameOrigin = entries.filter(
+    ({ url }) => new URL(url).origin === new URL(page.url()).origin,
+  );
+  expect(sameOrigin.length).toBeGreaterThan(10);
+  expect(sameOrigin.filter(({ url }) => !allowed.test(new URL(url).pathname))).toEqual([]);
+  expect(entries.filter(({ text }) => text.includes(username))).toEqual([]);
+});
+
+test("sem conexão, avisa e bloqueia ações que gravam dados", async ({ page, context }) => {
+  await enterAsNewPerson(page);
+  const signOut = page.getByRole("button", { name: Header.signOut });
+  await expect(signOut).toBeEnabled();
+
+  await context.setOffline(true);
+  await expect(page.getByText(Offline.noConnection, { exact: true })).toBeVisible();
+  await expect(page.getByText(Offline.requiresConnection)).toBeVisible();
+  await expect(signOut).toBeDisabled();
+
+  await context.setOffline(false);
+  await expect(page.getByText(Offline.noConnection, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(Offline.requiresConnection)).toHaveCount(0);
+  await expect(signOut).toBeEnabled();
+});
+
+test("sair apaga a cópia do aparelho", async ({ page, context, images }) => {
+  await useSampleCards(context, images.url);
+  await enterAsNewPerson(page);
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+  expect(await imageCaches(page)).toHaveLength(1);
+
+  await page.getByRole("button", { name: Header.signOut }).click();
+  await expect(page).toHaveURL("/entrar");
+
+  await page.goto("/offline");
+  await expect(page.getByText(Offline.noCopy)).toBeVisible();
+  expect(await imageCaches(page)).toEqual([]);
+});
+
+test("sessão expirada mantém a cópia, e outra conta não vê nada dela", async ({
+  page,
+  context,
+  images,
+}) => {
+  await useSampleCards(context, images.url);
+  await enterAsNewPerson(page);
+  await expect(page.getByText(imagesReady(2, 2))).toBeVisible();
+
+  await context.clearCookies();
+  await page.goto("/colecao");
+  await expect(page).toHaveURL("/entrar");
+  await page.goto("/offline");
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+
+  // A segunda conta tem a coleção vazia que a API responde hoje.
+  await context.unroute("**/api/colecao");
+  await enterAsNewPerson(page);
+  await expect(page.getByText(/^Coleção disponível sem internet/)).toBeVisible();
+  expect(await imageCaches(page)).toHaveLength(1);
+  expect(
+    await page.evaluate(async () => {
+      const [name] = (await caches.keys()).filter((key) => key.startsWith("imagens"));
+      return (await (await caches.open(name!)).keys()).length;
+    }),
+  ).toBe(0);
+  await page.goto("/offline");
+  await expect(page.getByText(Offline.empty)).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+});
+
+test("o app pode ser instalado", async ({ page, context }) => {
+  await page.goto("/entrar");
+  await appInstalled(page);
+
+  const response = await page.request.get("/manifest.webmanifest");
+  const manifest = await response.json();
+  expect(manifest).toMatchObject({
+    id: "/",
+    name: App.name,
+    lang: "pt-BR",
+    start_url: "/colecao",
+    scope: "/",
+    display: "standalone",
+  });
+  for (const purpose of [undefined, "maskable"]) {
+    for (const size of ["192x192", "512x512"]) {
+      const icon = manifest.icons.find(
+        (one: { sizes: string; purpose?: string }) => one.sizes === size && one.purpose === purpose,
+      );
+      expect((await page.request.get(icon.src)).headers()["content-type"]).toBe("image/png");
+    }
+  }
+
+  // A mesma verificação que o Chrome faz antes de oferecer a instalação.
+  const devtools = await context.newCDPSession(page);
+  const { errors } = await devtools.send("Page.getAppManifest");
+  expect(errors).toEqual([]);
+  const { installabilityErrors } = await devtools.send("Page.getInstallabilityErrors");
+  expect(installabilityErrors.filter(({ errorId }) => errorId !== "in-incognito")).toEqual([]);
+});
