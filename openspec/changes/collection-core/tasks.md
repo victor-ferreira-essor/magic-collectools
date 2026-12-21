@@ -22,7 +22,7 @@
 
 > Conclui o aceite da leitura offline iniciada em `mvp-foundation` (decisão P4 do design dela).
 
-- [ ] 4.1 Ligar os dados reais da coleção ao snapshot offline, incluindo o download das imagens.
+- [ ] 4.1 Ligar os dados reais da coleção ao snapshot offline, incluindo o download das imagens: preencher `cards` em `GET /api/colecao` e ajustar o contrato em `src/lib/offline/snapshot.ts` (aumentando `SNAPSHOT_VERSION` se o formato mudar).
 - [ ] 4.2 Validar CA-PLA-01 no celular: em modo avião, abrir a coleção, ver uma carta com imagem e encontrá-la pela busca.
 
 ## 5. Validação

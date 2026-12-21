@@ -167,7 +167,8 @@ estática, sem dados embutidos, que lê o IndexedDB.
 
 **Snapshot completo, e não incremental:** com cerca de 642 itens ele é pequeno, e a troca em uma
 única transação evita estado parcial ou duplicado (REQ-NF-08). O formato tem número de versão e
-leva a data da sincronização. Preços, quando existirem, trazem fonte e data (REQ-PLA-07).
+leva a data da sincronização. Ele vem de `GET /api/colecao`, que responde uma coleção vazia até
+`collection-core` ligar os dados reais; o contrato está em `src/lib/offline/snapshot.ts`. Preços, quando existirem, trazem fonte e data (REQ-PLA-07).
 
 **As imagens cabem.** Em amostra de 16 cartas do Scryfall, o tamanho `normal` teve média de 82 KB:
 cerca de **52 MB para 642 cartas** distintas. O servidor de imagens responde com
@@ -176,6 +177,12 @@ pede armazenamento persistente (`navigator.storage.persist()`) e mostra quantas 
 
 **Ao sair da conta,** o snapshot e as imagens são apagados do aparelho; no servidor, nada é apagado
 (REQ-AUT-07). Sessão expirada sem rede não apaga nada: a leitura offline continua.
+
+**A cópia tem dono.** O aparelho guarda de qual conta é a cópia, e só essa conta pode gravar. Se outra
+entrar, tudo é apagado antes; se a pessoa sair no meio de uma sincronização, nada mais é gravado.
+
+**Atualização só com aceite.** A versão nova espera a pessoa tocar em "Atualizar". Não usamos o
+`SerwistProvider`, que recarrega a página sempre que a conexão volta e apagaria formulários.
 
 **Offline é só leitura:** um componente único desabilita ações de escrita e mostra "requer conexão".
 
