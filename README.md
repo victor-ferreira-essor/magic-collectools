@@ -123,33 +123,88 @@ magic-collectools/
 
 > Por enquanto o app só tem a página inicial. As contas e o PWA chegam nos próximos PRs da `mvp-foundation`.
 
-Primeiro, crie o `.env` e preencha os dois campos marcados com `PREENCHA` (o arquivo sugere como gerar cada valor). Nunca commite o `.env`.
+Há dois jeitos, conforme o que você quer fazer:
+
+| Situação | Como rodar |
+|---|---|
+| Mudar o código e ver o resultado na hora | [Durante o desenvolvimento](#durante-o-desenvolvimento): app no Node.js, banco e e-mail no Docker |
+| Só usar o app, ou conferir a versão de produção | [Tudo no Docker](#tudo-no-docker), sem precisar de Node.js |
+
+### Preparação (uma vez)
+
+Você precisa de Git, Docker com Docker Compose e, para desenvolver, Node.js 24 (versão em `.nvmrc`).
+
+Na pasta do projeto, crie o `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-### Com Docker (não precisa de Node.js)
+Abra o arquivo e preencha os dois campos marcados com `PREENCHA`, `POSTGRES_PASSWORD` e `BETTER_AUTH_SECRET`; ele sugere como gerar cada valor. Nunca commite o `.env`.
 
-```bash
-docker compose up --build
-```
+### Durante o desenvolvimento
 
-Isso sobe o banco, aplica as migrations e abre o app em http://localhost:3000. Os e-mails enviados pelo app aparecem em http://localhost:8025 e não saem da máquina. Os dados ficam em um volume e sobrevivem a `docker compose down`; já `docker compose down -v` **apaga tudo**.
-
-Se alguma porta estiver ocupada, defina `APP_PORT`, `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`.
-
-### Para desenvolver
-
-Exige Node.js 24 (versão em `.nvmrc`). O banco e o e-mail continuam no Docker:
+Na primeira vez, e sempre que as dependências mudarem:
 
 ```bash
 npm ci
-docker compose up -d db mailpit
+```
+
+No dia a dia, suba o banco e o e-mail, aplique as migrations e inicie o app:
+
+```bash
+docker compose up -d --wait db mailpit
+npm run db:deploy
 npm run dev
 ```
 
-Se faltar alguma variável, o app não inicia e mostra o nome dela. Para conferir a conexão com o banco, abra http://localhost:3000/api/health.
+| Endereço | O que é |
+|---|---|
+| http://localhost:3000 | App; as mudanças no código aparecem sozinhas |
+| http://localhost:3000/api/health | Mostra `{"status":"ok"}` se o app alcança o banco |
+| http://localhost:8025 | E-mails enviados pelo app, que não saem da máquina |
+
+Para encerrar, use `Ctrl+C` no app e `docker compose stop` para o banco e o e-mail.
+
+Antes de enviar o código, rode as verificações do CI:
+
+```bash
+npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:integration
+```
+
+```bash
+npm run build && npm run test:e2e
+```
+
+O segundo comando precisa do navegador de testes. Instale-o uma vez com `npx playwright install chromium` (no Linux, acrescente `--with-deps` se faltarem bibliotecas).
+
+### Tudo no Docker
+
+```bash
+docker compose up -d --build --wait app mailpit
+```
+
+Isso sobe o banco, aplica as migrations e abre o app em http://localhost:3000. É a versão de produção: para ver uma mudança no código, rode o comando de novo.
+
+Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose stop app`, porque os dois usam a porta 3000.
+
+### Comandos úteis do Docker
+
+| Comando | O que faz |
+|---|---|
+| `docker compose ps` | Mostra o que está rodando |
+| `docker compose logs -f app` | Acompanha os logs do app (troque `app` por `db`, `migrate` ou `mailpit`) |
+| `docker compose exec db psql -U magic magic_collectools` | Abre o banco no terminal |
+| `docker compose stop` | Para tudo, sem remover nada |
+| `docker compose down` | Remove os containers e **mantém os dados** |
+| `docker compose down -v` | Remove os containers e **apaga os dados do banco** |
+
+### Problemas comuns
+
+- **"Variáveis de ambiente com problema":** falta preencher algo no `.env`; a mensagem diz qual variável.
+- **`/api/health` responde `unavailable`:** o banco está parado ou a senha não confere. Veja `docker compose ps`.
+- **A senha do banco não é aceita:** ela é gravada na primeira subida, e mudar o `.env` depois não a altera. Volte à senha antiga ou, se puder perder os dados, recrie o banco com `docker compose down -v`.
+- **Porta ocupada:** defina `APP_PORT` (só no Docker), `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`. Para o `npm run dev`, use `npm run dev -- --port 3001`.
 
 ### Se o seu `.env` é anterior ao Docker do app
 
@@ -160,7 +215,7 @@ Compare-o com o `.env.example` atual e:
 3. preencha `EMAIL_SERVER_HOST`, `EMAIL_SERVER_PORT` e `EMAIL_FROM` com os valores do exemplo;
 4. **mantenha a senha do banco**: ela foi gravada no volume na primeira subida.
 
-### Comandos de desenvolvimento
+### Comandos do projeto
 
 | Comando | O que faz |
 |---|---|
@@ -173,12 +228,10 @@ Compare-o com o `.env.example` atual e:
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Testes de unidade |
 | `npm run test:integration` | Testes com PostgreSQL, em um banco separado com sufixo `_test` |
-| `npm run test:e2e` | Testes ponta a ponta sobre o build de produção |
+| `npm run test:e2e` | Testes ponta a ponta; exige `npm run build` antes, sempre que o código mudar |
 | `npm run db:migrate` | Cria e aplica uma migration a partir do `schema.prisma` |
 | `npm run db:deploy` | Aplica as migrations pendentes |
 | `./scripts/testar-compose.sh` | Testa a subida do Docker do zero, isolada do ambiente local |
-
-Antes do primeiro `npm run test:e2e`, instale o navegador com `npx playwright install chromium` (no Linux, acrescente `--with-deps` se faltarem bibliotecas). Rode `npm run build` antes, sempre que o código mudar.
 
 Os textos da interface ficam em `src/messages/pt-BR.json`, nunca escritos direto nos componentes.
 
