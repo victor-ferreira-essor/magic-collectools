@@ -56,3 +56,6 @@ temp/
 next-env.d.ts
 playwright-report/
 test-results/
+
+# Cliente do Prisma (gerado no npm install)
+src/generated/

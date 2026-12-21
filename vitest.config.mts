@@ -14,6 +14,17 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    projects: [
+      { extends: true, test: { name: "unidade", include: ["src/**/*.test.ts"] } },
+      {
+        extends: true,
+        test: {
+          name: "integracao",
+          include: ["tests/integration/**/*.test.ts"],
+          globalSetup: "./tests/integration/setup.ts",
+          fileParallelism: false,
+        },
+      },
+    ],
   },
 });
