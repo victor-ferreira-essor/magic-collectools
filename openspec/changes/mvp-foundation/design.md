@@ -1,7 +1,8 @@
 # Design: mvp-foundation
 
-> **Status: aprovado pelo dono do projeto em 21/12/2026**, com a opção A em P1, P2, P3, P4 e P5
-> (ver [Decisões do dono do projeto](#decisões-do-dono-do-projeto)).
+> **Status: aprovado pelo dono do projeto em 21/12/2026**, com a opção A em P1 a P5
+> (ver [Decisões do dono do projeto](#decisões-do-dono-do-projeto)). No mesmo dia, P1 foi revista:
+> outros idiomas foram previstos para depois do MVP, e o design passou a usar `next-intl`.
 
 ## Context
 
@@ -33,6 +34,7 @@ O que condiciona a solução:
 - APK, TWA, `assetlinks.json` ou Capacitor.
 - Modelo de dados de coleção, decks, cartas ou preços; câmera e scan.
 - Edição offline, fila de sincronização e push.
+- Tradução para outros idiomas e seletor de idioma.
 - Deploy em produção.
 
 ## Decisions
@@ -236,6 +238,29 @@ Permissão só de leitura, actions fixadas por SHA e **nenhum segredo cadastrado
 valores do CI são descartáveis e gerados na hora. O gitleaks não substitui a revisão do diff antes de
 publicar (REQ-INF-07).
 
+### 9. Idiomas: next-intl, só com pt-BR no MVP
+
+**next-intl 4.17.4**, compatível com Next 16 e React 19, com um catálogo por idioma em
+`src/messages/<idioma>.json`. No MVP existe só `pt-BR.json`.
+
+- **Nenhum texto visível fica escrito no componente.** Isso vale para telas, erros, e-mails e a
+  página `/offline`, cujos textos vão no precache.
+- **Plurais, datas, números e valores** passam pela formatação da biblioteca, sem concatenar frases.
+- **O servidor devolve códigos de erro,** e a interface os traduz.
+- **A URL não leva o idioma.** O app é quase todo autenticado; a escolha futura será uma preferência
+  do usuário, então os links não mudam quando houver outros idiomas.
+- **O idioma da interface é independente do idioma da carta.** Trocar a interface não altera a cópia,
+  a imagem nem o preço, que segue em R$.
+
+Acrescentar inglês ou espanhol será criar o catálogo, a preferência do usuário e o seletor, em change
+própria. No MVP não há seletor nem detecção do idioma do navegador.
+
+**Alternativas:**
+- *Módulo de textos próprio, sem biblioteca:* menos uma dependência, mas plurais e formatação teriam
+  de ser refeitos quando chegar o segundo idioma.
+- *`react-i18next`:* maduro, porém com mais configuração para Server Components.
+- *Idioma na URL (`/en/...`):* útil para páginas públicas indexadas, que o app quase não tem.
+
 ## Risks / Trade-offs
 
 - **[Serwist com Turbopack é menos rodado que com webpack]** → A integração é a primeira tarefa do PR
@@ -262,17 +287,20 @@ nova migration, nunca editando uma já aplicada.
 
 ## Decisões do dono do projeto
 
-Em todas foi escolhida a **opção A**, em 21/12/2026. As alternativas ficam registradas.
+Em todas vale a **opção A**, em 21/12/2026; P1 foi revista após a aprovação. As alternativas ficam
+registradas.
 
 ### P1. Idioma da interface
 
-- **A. Só português, com textos centralizados em `src/messages` (escolhida).** Sem biblioteca de
-  tradução. Os nomes das cartas seguem a impressão, em qualquer idioma.
-- **B. Português e inglês desde já**, com `next-intl`. Todo texto passa a ser escrito e revisado em
-  dobro, em todas as changes.
-- **C. Só inglês.**
+**Decisão do dono do projeto em 21/12/2026:** pt-BR é o idioma principal. Outros idiomas, como
+inglês e espanhol, entram depois do MVP (REQ-PLA-11 e REQ-PLA-12).
 
-A opção A não fecha a porta para B: com os textos em um só lugar, a tradução posterior é mecânica.
+- **A. pt-BR agora, com estrutura de tradução desde o início (escolhida).** Usa `next-intl` com um
+  único catálogo; ver a decisão 9.
+- **B. Vários idiomas já no MVP.** Todo texto seria escrito e revisado mais de uma vez, em todas as
+  changes.
+- **C. pt-BR sem biblioteca de tradução.** Era a proposta inicial. Foi descartada quando os outros
+  idiomas passaram a ser previstos, porque exigiria reescrever todas as telas depois.
 
 ### P2. Provedor de e-mail
 

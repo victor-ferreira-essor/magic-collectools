@@ -102,3 +102,15 @@ e uma única camada de abstração para câmera e scan. (REQ-PLA-10 · decisão 
 - **Dado** o MVP em desenvolvimento
 - **Quando** o app é instalado no Android
 - **Então** ele se instala como PWA completo, e nenhum APK é gerado nesta fase
+
+### Requirement: Interface em pt-BR, preparada para outros idiomas [MVP]
+
+O sistema SHALL ter o português do Brasil (pt-BR) como idioma principal da interface, dos e-mails
+e das mensagens de erro, com todos os textos em catálogo de tradução, fora dos componentes.
+(REQ-PLA-11 · decisão do dono do produto em 21/12/2026)
+
+#### Scenario: Interface em pt-BR
+
+- **Dado** um usuário no MVP
+- **Quando** ele usa qualquer tela, mensagem de erro ou e-mail do app
+- **Então** os textos do app estão em pt-BR

@@ -111,7 +111,8 @@ Google OAuth; amigos, privacidade e interesses; gerenciar a coleção offline; e
 lista de trocas/vendas; wishlist; visão de cartas faltando para completar um deck; histórico
 de preços; cruzar interesses mútuos como sugestão de troca; APK Android depois do MVP (decisão de
 21/12/2026: PWA no MVP, APK depois — TWA se o scan validar no PWA, Capacitor se o scan
-exigir recursos nativos; sem app nativo separado).
+exigir recursos nativos; sem app nativo separado); outros idiomas da interface, como inglês e
+espanhol (pt-BR continua o principal).
 
 ### Camada 4 — Fora do escopo do projeto
 
@@ -139,6 +140,8 @@ exigir recursos nativos; sem app nativo separado).
 | Exportação CSV/JSON | Sim | Sim | import-export |
 | PC via navegador / PWA no celular | Sim | Sim | platform |
 | APK Android | Não (PWA instalável) | Sim, depois do MVP | platform |
+| Interface em pt-BR | Sim | Sim | platform |
+| Outros idiomas da interface (ex.: inglês, espanhol) | Não | Sim, depois do MVP | platform |
 | Offline: ver coleção, imagens e buscar | Sim | Sim | platform |
 | Offline: gerenciar a coleção | Não | Sim | platform |
 | Amigos e privacidade granular | Não | Sim | friends-privacy |
@@ -167,7 +170,7 @@ exigir recursos nativos; sem app nativo separado).
 | search | Busca global com filtros, busca na coleção, adição a partir da busca | Cap. 8 |
 | pricing | Adaptador LigaMagic, cache, fallback, totais, histórico (pós-MVP) | Cap. 9, 14.5 |
 | import-export | CSV Manabox, listas de decks, exportação CSV/JSON | Cap. 10 |
-| platform | PWA no MVP, APK Android depois, papéis PC/celular, offline e sincronização | Cap. 11, 14.5; decisão 21/12/2026 |
+| platform | PWA no MVP, APK Android depois, papéis PC/celular, offline e sincronização, idiomas da interface | Cap. 11, 14.5; decisão 21/12/2026 |
 | friends-privacy | Convites, aceite bilateral, privacidade granular, remoção | Cap. 12 |
 | friend-interests | Declaração, popup de edições, status, as duas áreas, cruzamento (pós-MVP) | Cap. 13, 14.5 |
 | notifications | Notificações somente dentro do app | Cap. 12 e 13 |
@@ -217,6 +220,7 @@ exigir recursos nativos; sem app nativo separado).
 | missing-cards | Visão de cartas faltando para completar um deck | Depois |
 | price-history | Histórico de preços da carta e da coleção | Depois |
 | android-apk | APK Android depois do MVP: TWA se o scan validar no PWA, Capacitor se exigir nativo | Depois do MVP |
+| interface-languages | Outros idiomas da interface (ex.: inglês e espanhol), com seletor por usuário | Depois do MVP |
 
 **Nota:** o PDF (cap. 18) propõe ainda uma change `offline-read` separada. Neste esqueleto
 ela foi dobrada dentro de `mvp-foundation` (delta de `platform`), seguindo a lista de 8
@@ -261,7 +265,7 @@ uma change pronta.
 |---|---|
 | Formato de cada um dos 4 decks atuais | Não confirmado deck a deck. Impacta apenas os dados iniciais de teste, não o modelo — o formato é escolhido por deck (REQ-DEC-01) |
 | Deck de teste | "World Shaper" foi sugerido, não confirmado. Será o deck usado nos testes de aceite de decks e scan, se confirmado |
-| Idioma da interface | **Decidido em 21/12/2026:** só português no MVP, com os textos centralizados no código |
+| Idioma da interface | **Decidido em 21/12/2026:** pt-BR é o idioma principal e o único do MVP; outros, como inglês e espanhol, entram depois (REQ-PLA-11/12) |
 | Provedor de e-mail | **Decidido em parte em 21/12/2026:** envio por SMTP, com Mailpit no ambiente local. O provedor real é escolhido junto com o deploy e o domínio |
 | Credenciais do Google OAuth | Necessárias só na fase do app final (change google-oauth); não bloqueiam o MVP |
 | Destino e domínio do deploy | Não definidos. Docker é o requisito (REQ-INF-02); a escolha do destino fica para depois do MVP funcional |

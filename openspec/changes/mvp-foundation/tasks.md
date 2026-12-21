@@ -25,7 +25,7 @@
 
 - [ ] 3.1 Criar o app Next.js com TypeScript e Tailwind, nas versões exatas do design, com `.nvmrc`. Verificar: `npm ci` sem avisos de peer dependency e `npm run build` com sucesso.
 - [ ] 3.2 Configurar ESLint, Prettier e `tsc` em modo estrito. Verificar: `npm run lint`, `npm run format:check` e `npm run typecheck` passam, e um erro proposital faz cada um falhar.
-- [ ] 3.3 [P1] Criar o layout base responsivo em português, com textos em `src/messages`. Verificar: teste ponta a ponta abre a página inicial em desktop e celular, com `lang="pt-BR"`.
+- [ ] 3.3 [P1] Configurar o `next-intl` com o catálogo `pt-BR` e criar o layout base responsivo. Verificar: o lint recusa texto fixo em componente, e teste ponta a ponta abre a página inicial em desktop e celular, com `lang="pt-BR"`.
 - [ ] 3.4 Validar variáveis de ambiente na inicialização. Verificar: teste mostra que a falta de uma variável cita o nome dela e nunca imprime valores.
 - [ ] 3.5 Configurar Vitest e Playwright. Verificar: `npm test` e `npm run test:e2e` rodam ao menos um teste real cada.
 - [ ] 3.6 Criar o workflow de CI com qualidade, ponta a ponta, gitleaks no histórico completo e `openspec validate`, com permissão de leitura e actions fixadas por SHA. Verificar: todos os jobs verdes no PR e nenhum segredo cadastrado no GitHub.
@@ -44,7 +44,7 @@
 ## 5. PR 4: contas com e-mail e senha
 
 - [ ] 5.1 Criar a migration das tabelas de usuário, sessão, conta, verificação e rate limit. Verificar: migration aplicada em banco vazio e índice único em `username` confirmado por teste.
-- [ ] 5.2 [P2] Implementar `sendMail()` por SMTP e os modelos de mensagem em português. Verificar: teste lê a mensagem no Mailpit, e nenhum link aparece nos logs.
+- [ ] 5.2 [P2] Implementar `sendMail()` por SMTP e os modelos de mensagem, com textos no catálogo `pt-BR`. Verificar: teste lê a mensagem no Mailpit, e nenhum link aparece nos logs.
 - [ ] 5.3 Implementar cadastro com e-mail, senha e nome de usuário. Verificar: testes cobrem nome duplicado com outra caixa de letras (CA-AUT-02), dois cadastros simultâneos com o mesmo nome e e-mail já existente sem revelar a conta.
 - [ ] 5.4 Implementar a verificação de e-mail, com reenvio. Verificar: login recusado antes da confirmação e aceito depois, chegando a uma coleção vazia (CA-AUT-01).
 - [ ] 5.5 Implementar login, logout e expiração de sessão, com login por nome de usuário desligado. Verificar: testes cobrem sessão encerrada, sessão expirada e a rota desligada.
@@ -57,7 +57,7 @@
 ## 6. PR 5: PWA e base offline
 
 - [ ] 6.1 Integrar o Serwist ao build com Turbopack; se falhar, adotar o plano B do design e registrar lá. Verificar: o service worker ativa no build de produção.
-- [ ] 6.2 Criar o manifest completo e os ícones, incluindo `maskable`. Verificar: o Chrome oferece a instalação, e um teste confere os campos do manifest (REQ-PLA-10).
+- [ ] 6.2 Criar o manifest completo e os ícones, incluindo `maskable`. Verificar: `lang` é `pt-BR`, o Chrome oferece a instalação, e um teste confere os campos do manifest (REQ-PLA-10).
 - [ ] 6.3 Definir as regras de cache, sem HTML autenticado nem `/api/*`. Verificar: teste inspeciona o Cache Storage após navegar com sessão ativa e não encontra nenhum dos dois.
 - [ ] 6.4 Implementar o snapshot versionado no IndexedDB, com troca em uma transação. Verificar: testes cobrem interrupção no meio da troca e repetição sem duplicar itens (REQ-NF-08).
 - [ ] 6.5 Implementar o download das imagens, com limite de paralelismo, armazenamento persistente e progresso. Verificar: teste com falha parcial mostra quantas faltam e completa na tentativa seguinte.

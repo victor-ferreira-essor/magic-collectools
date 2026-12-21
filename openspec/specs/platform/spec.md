@@ -7,7 +7,8 @@ de PWA instalável no MVP, o APK Android depois do MVP e o modo offline — some
 no MVP, com gerenciamento no app final.
 Fonte: PDF cap. 11 (HU-PLA-01..04, RN-PLA-01..08, CA-PLA-01..03), cap. 14.5 (RN-FUT-13,
 app nativo) e decisão do dono do produto em 21/12/2026: **PWA no MVP, APK depois**, com a
-arquitetura preparada para o APK desde o início.
+arquitetura preparada para o APK desde o início. Idioma: decisão de 21/12/2026, pt-BR como
+principal e outros idiomas depois do MVP.
 
 ## Requirements
 
@@ -185,3 +186,33 @@ entre TWA e Capacitor com evidência.
 - **Dado** o MVP em desenvolvimento
 - **Quando** o app é instalado no Android
 - **Então** ele se instala como PWA completo, e nenhum APK é gerado nesta fase
+
+### Requirement: Interface em pt-BR, preparada para outros idiomas [MVP]
+
+O sistema SHALL ter o português do Brasil (pt-BR) como idioma principal da interface, dos
+e-mails e das mensagens de erro, com todos os textos em catálogo de tradução, fora dos
+componentes. WHEN o usuário abre o app no MVP, THEN toda a interface aparece em pt-BR.
+
+- **ID:** REQ-PLA-11
+- **Rastreabilidade:** decisão do dono do produto em 21/12/2026
+
+#### Scenario: Interface em pt-BR
+
+- **Dado** um usuário no MVP
+- **Quando** ele usa qualquer tela, mensagem de erro ou e-mail do app
+- **Então** os textos do app estão em pt-BR
+
+### Requirement: Outros idiomas da interface [Pós-MVP]
+
+O sistema SHALL oferecer, depois do MVP e em change própria, opções de outros idiomas para a
+interface, como inglês e espanhol. O pt-BR continua sendo o idioma principal. WHEN o usuário
+escolhe outro idioma, THEN só a interface muda: o idioma registrado das cartas não é alterado.
+
+- **ID:** REQ-PLA-12
+- **Rastreabilidade:** decisão do dono do produto em 21/12/2026
+
+#### Scenario: Troca de idioma da interface
+
+- **Dado** um usuário com cartas em português na coleção
+- **Quando** ele escolhe a interface em inglês
+- **Então** a interface aparece em inglês e suas cartas continuam registradas em português

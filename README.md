@@ -45,6 +45,8 @@ A ideia é simples: **organizar no PC, escanear no celular**. Nenhuma tarefa ess
 | Exportação CSV/JSON | Sim | Sim |
 | PC via navegador / PWA no celular | Sim | Sim |
 | APK Android | Não (PWA instalável) | Sim, depois do MVP |
+| Interface em pt-BR | Sim | Sim |
+| Outros idiomas da interface (ex.: inglês, espanhol) | Não | Sim, depois do MVP |
 | Offline: ver coleção, imagens e buscar | Sim | Sim |
 | Offline: gerenciar a coleção | Não | Sim |
 | Amigos, privacidade e interesses | Não | Sim |

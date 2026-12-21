@@ -17,7 +17,7 @@ além da base PWA com leitura offline.
   usuário único, senhas com hash, sessões com expiração. **Google OAuth NÃO entra aqui.**
 - PWA instalável (um único código para PC e celular) com cache de dados e imagens para a
   leitura offline do MVP (visualizar coleção, ver imagens, buscar na coleção).
-- Interface só em português e e-mail por SMTP, com Mailpit no ambiente local; o provedor real é
+- Interface em pt-BR, com estrutura pronta para outros idiomas depois, e e-mail por SMTP, com Mailpit no ambiente local; o provedor real é
   escolhido junto com o deploy (decisões P1 e P2 em `design.md`).
 - A base offline é entregue e testada aqui com dados de exemplo; o aceite com a coleção real
   (CA-PLA-01) fica em `collection-core` (decisão P4).
@@ -26,5 +26,5 @@ além da base PWA com leitura offline.
 
 - Specs afetadas: `auth` (nova), `infra` (nova), `platform` (nova, parte de leitura offline).
 - Origem: PDF cap. 4, 11, 16, 17 · HU-AUT-01/03/04 · RN-AUT-01..07 · RN-INF-01..04/06/07 ·
-  RN-PLA-01..05/07/08 · REQ-PLA-10.
+  RN-PLA-01..05/07/08 · REQ-PLA-10/11.
 - Fora desta change: Google OAuth, coleção, decks, scan, preços, busca, importação.
