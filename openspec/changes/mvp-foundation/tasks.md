@@ -33,12 +33,12 @@
 
 ## 4. PR 3: banco e Docker
 
-- [ ] 4.1 Configurar o Prisma 7.10.1 com driver adapter e `prisma.config.ts`. Verificar: `prisma` e `@prisma/client` na mesma versão no lockfile e `prisma validate` com sucesso.
-- [ ] 4.2 Criar `/api/health`, que consulta o banco. Verificar: teste de integração recebe 200 com o banco no ar e 503 sem ele, sem detalhes internos na resposta.
-- [ ] 4.3 Criar o Dockerfile multi-stage e o `.dockerignore`. Verificar: a imagem compila, roda sem root e não contém `.env`.
-- [ ] 4.4 Acrescentar `migrate`, `app` e `mailpit` ao Compose, com `db` e `mailpit` restritos a `127.0.0.1`. Verificar: com uma migration inválida, `migrate` falha e o `app` não inicia.
-- [ ] 4.5 Corrigir o `.env.example`: incluir `POSTGRES_*`, trocar `NEXTAUTH_*` por `BETTER_AUTH_*` e remover as variáveis do Google. Verificar: copiar o arquivo e preencher só os campos indicados basta para subir tudo.
-- [ ] 4.6 Completar "Como rodar" no README, incluindo a atualização de um `.env` antigo. Verificar: seguir os passos em um clone novo funciona sem etapa extra.
+- [x] 4.1 Configurar o Prisma 7.10.1 com driver adapter e `prisma.config.ts`. Verificar: `prisma` e `@prisma/client` na mesma versão no lockfile e `prisma validate` com sucesso.
+- [x] 4.2 Criar `/api/health`, que consulta o banco. Verificar: teste de integração recebe 200 com o banco no ar e 503 sem ele, sem detalhes internos na resposta.
+- [x] 4.3 Criar o Dockerfile multi-stage e o `.dockerignore`. Verificar: a imagem compila, roda sem root e não contém `.env`.
+- [x] 4.4 Acrescentar `migrate`, `app` e `mailpit` ao Compose, com `db` e `mailpit` restritos a `127.0.0.1`. Verificar: com uma migration inválida, `migrate` falha e o `app` não inicia.
+- [x] 4.5 Corrigir o `.env.example`: incluir `POSTGRES_*`, trocar `NEXTAUTH_*` por `BETTER_AUTH_*` e remover as variáveis do Google. Verificar: copiar o arquivo e preencher só os campos indicados basta para subir tudo.
+- [x] 4.6 Completar "Como rodar" no README, incluindo a atualização de um `.env` antigo. Verificar: seguir os passos em um clone novo funciona sem etapa extra.
 - [ ] 4.7 Acrescentar ao CI os testes de integração com PostgreSQL e a subida do Compose do zero. Verificar: `/api/health` responde 200 no CI (CA-INF-01), e os dados persistem após `docker compose down` seguido de `up`.
 
 ## 5. PR 4: contas com e-mail e senha

@@ -2,7 +2,7 @@
 
 Organizador de coleção e decks de **Magic: The Gathering** — no PC, pelo navegador, e no celular, por app instalado — com scan contínuo pela câmera e valor da coleção em reais.
 
-> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existe a base do app, com uma página inicial; banco, contas e PWA entram nos próximos PRs dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
+> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, com uma página inicial, e o Docker com banco; contas e PWA entram nos próximos PRs dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
 
 ## O problema
 
@@ -81,10 +81,12 @@ magic-collectools/
 ├── README.md                 # este arquivo
 ├── .env.example              # variáveis de ambiente (sem valores reais)
 ├── .gitignore
-├── docker-compose.yml        # PostgreSQL; serviço do app entra na mvp-foundation
-├── .github/workflows/        # CI: qualidade, ponta a ponta, segredos e specs
+├── Dockerfile                # imagens do app e das migrations
+├── docker-compose.yml        # banco, migrations, app e e-mail local
+├── .github/workflows/        # CI: qualidade, integração, ponta a ponta, Docker, segredos e specs
+├── prisma/                   # schema e migrations do banco
 ├── src/                      # código do app (rotas, componentes, servidor, textos)
-├── tests/e2e/                # testes ponta a ponta (Playwright)
+├── tests/                    # testes de integração e ponta a ponta
 ├── docs/
 │   ├── README.md             # o que há em docs/
 │   ├── mvp-draft.md          # rascunho de alinhamento (histórico)
@@ -119,17 +121,44 @@ magic-collectools/
 
 ## Como rodar
 
-> Por enquanto o app só tem a página inicial. Ele ainda não usa o banco; o Docker do app e as migrations chegam nos próximos PRs da `mvp-foundation`.
+> Por enquanto o app só tem a página inicial. As contas e o PWA chegam nos próximos PRs da `mvp-foundation`.
 
-Pré-requisitos: Git e Node.js 24 (versão em `.nvmrc`), com npm. O Docker só é necessário para subir o banco.
+Primeiro, crie o `.env` e preencha os dois campos marcados com `PREENCHA` (o arquivo sugere como gerar cada valor). Nunca commite o `.env`.
+
+```bash
+cp .env.example .env
+```
+
+### Com Docker (não precisa de Node.js)
+
+```bash
+docker compose up --build
+```
+
+Isso sobe o banco, aplica as migrations e abre o app em http://localhost:3000. Os e-mails enviados pelo app aparecem em http://localhost:8025 e não saem da máquina. Os dados ficam em um volume e sobrevivem a `docker compose down`; já `docker compose down -v` **apaga tudo**.
+
+Se alguma porta estiver ocupada, defina `APP_PORT`, `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`.
+
+### Para desenvolver
+
+Exige Node.js 24 (versão em `.nvmrc`). O banco e o e-mail continuam no Docker:
 
 ```bash
 npm ci
-cp .env.example .env
+docker compose up -d db mailpit
 npm run dev
 ```
 
-O app abre em http://localhost:3000. Nunca commite o `.env`. Se faltar alguma variável, o app não inicia e mostra o nome dela.
+Se faltar alguma variável, o app não inicia e mostra o nome dela. Para conferir a conexão com o banco, abra http://localhost:3000/api/health.
+
+### Se o seu `.env` é anterior ao Docker do app
+
+Compare-o com o `.env.example` atual e:
+
+1. renomeie `NEXTAUTH_SECRET` para `BETTER_AUTH_SECRET` e `NEXTAUTH_URL` para `BETTER_AUTH_URL`;
+2. apague `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`;
+3. preencha `EMAIL_SERVER_HOST`, `EMAIL_SERVER_PORT` e `EMAIL_FROM` com os valores do exemplo;
+4. **mantenha a senha do banco**: ela foi gravada no volume na primeira subida.
 
 ### Comandos de desenvolvimento
 
@@ -143,7 +172,11 @@ O app abre em http://localhost:3000. Nunca commite o `.env`. Se faltar alguma va
 | `npm run format:check` | Confere a formatação, sem alterar arquivos |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Testes de unidade |
+| `npm run test:integration` | Testes com PostgreSQL, em um banco separado com sufixo `_test` |
 | `npm run test:e2e` | Testes ponta a ponta sobre o build de produção |
+| `npm run db:migrate` | Cria e aplica uma migration a partir do `schema.prisma` |
+| `npm run db:deploy` | Aplica as migrations pendentes |
+| `./scripts/testar-compose.sh` | Testa a subida do Docker do zero, isolada do ambiente local |
 
 Antes do primeiro `npm run test:e2e`, instale o navegador com `npx playwright install chromium` (no Linux, acrescente `--with-deps` se faltarem bibliotecas). Rode `npm run build` antes, sempre que o código mudar.
 
