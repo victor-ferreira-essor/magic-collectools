@@ -28,7 +28,7 @@
 - [x] 3.3 [P1] Configurar o `next-intl` com o catálogo `pt-BR` e criar o layout base responsivo. Verificar: o lint recusa texto fixo em componente, e teste ponta a ponta abre a página inicial em desktop e celular, com `lang="pt-BR"`.
 - [x] 3.4 Validar variáveis de ambiente na inicialização. Verificar: teste mostra que a falta de uma variável cita o nome dela e nunca imprime valores.
 - [x] 3.5 Configurar Vitest e Playwright. Verificar: `npm test` e `npm run test:e2e` rodam ao menos um teste real cada.
-- [ ] 3.6 Criar o workflow de CI com qualidade, ponta a ponta, gitleaks no histórico completo e `openspec validate`, com permissão de leitura e actions fixadas por SHA. Verificar: todos os jobs verdes no PR e nenhum segredo cadastrado no GitHub.
+- [x] 3.6 Criar o workflow de CI com qualidade, ponta a ponta, gitleaks no histórico completo e `openspec validate`, com permissão de leitura e actions fixadas por SHA. Verificar: todos os jobs verdes no PR e nenhum segredo cadastrado no GitHub.
 - [x] 3.7 Documentar no README os comandos de desenvolvimento. Verificar: cada comando foi executado como está escrito.
 
 ## 4. PR 3: banco e Docker
@@ -39,7 +39,7 @@
 - [x] 4.4 Acrescentar `migrate`, `app` e `mailpit` ao Compose, com `db` e `mailpit` restritos a `127.0.0.1`. Verificar: com uma migration inválida, `migrate` falha e o `app` não inicia.
 - [x] 4.5 Corrigir o `.env.example`: incluir `POSTGRES_*`, trocar `NEXTAUTH_*` por `BETTER_AUTH_*` e remover as variáveis do Google. Verificar: copiar o arquivo e preencher só os campos indicados basta para subir tudo.
 - [x] 4.6 Completar "Como rodar" no README, incluindo a atualização de um `.env` antigo. Verificar: seguir os passos em um clone novo funciona sem etapa extra.
-- [ ] 4.7 Acrescentar ao CI os testes de integração com PostgreSQL e a subida do Compose do zero. Verificar: `/api/health` responde 200 no CI (CA-INF-01), e os dados persistem após `docker compose down` seguido de `up`.
+- [x] 4.7 Acrescentar ao CI os testes de integração com PostgreSQL e a subida do Compose do zero. Verificar: `/api/health` responde 200 no CI (CA-INF-01), e os dados persistem após `docker compose down` seguido de `up`.
 
 ## 5. PR 4: contas com e-mail e senha
 
