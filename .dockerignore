@@ -1,0 +1,16 @@
+# Só entra o que o build usa
+*
+!src
+!public
+!prisma
+!package.json
+!package-lock.json
+!.npmrc
+!next.config.ts
+!postcss.config.mjs
+!prisma.config.ts
+!tsconfig.json
+
+src/generated
+**/*.test.ts
+**/.env*
