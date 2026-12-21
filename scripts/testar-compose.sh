@@ -24,6 +24,9 @@ compose up -d --build --wait app mailpit || falhar "o Compose não subiu"
 saudavel || falhar "/api/health não respondeu ok"
 [[ $(compose exec -T app id -u) != 0 ]] || falhar "o app roda como root"
 [[ -z $(compose exec -T app find /app -name '.env*' -not -path '*/node_modules/*') ]] || falhar "há .env na imagem"
+for arquivo in serwist/sw.js manifest.webmanifest icon-512.png offline; do
+  curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/$arquivo" || falhar "falta /$arquivo na imagem"
+done
 curl -sf --max-time 10 "http://localhost:$MAILPIT_WEB_PORT/readyz" >/dev/null || falhar "o Mailpit não respondeu"
 
 curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/api/auth/sign-up/email" \
