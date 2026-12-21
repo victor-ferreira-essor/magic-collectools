@@ -109,8 +109,9 @@ valor total, usa no PC e no celular.
 
 Google OAuth; amigos, privacidade e interesses; gerenciar a coleção offline; estatísticas e
 lista de trocas/vendas; wishlist; visão de cartas faltando para completar um deck; histórico
-de preços; cruzar interesses mútuos como sugestão de troca; app nativo, somente se o PWA não
-atender ao scan.
+de preços; cruzar interesses mútuos como sugestão de troca; APK Android depois do MVP (decisão de
+21/12/2026: PWA no MVP, APK depois — TWA se o scan validar no PWA, Capacitor se o scan
+exigir recursos nativos; sem app nativo separado).
 
 ### Camada 4 — Fora do escopo do projeto
 
@@ -137,6 +138,7 @@ atender ao scan.
 | Importação de listas de decks | Sim | Sim | import-export |
 | Exportação CSV/JSON | Sim | Sim | import-export |
 | PC via navegador / PWA no celular | Sim | Sim | platform |
+| APK Android | Não (PWA instalável) | Sim, depois do MVP | platform |
 | Offline: ver coleção, imagens e buscar | Sim | Sim | platform |
 | Offline: gerenciar a coleção | Não | Sim | platform |
 | Amigos e privacidade granular | Não | Sim | friends-privacy |
@@ -165,7 +167,7 @@ atender ao scan.
 | search | Busca global com filtros, busca na coleção, adição a partir da busca | Cap. 8 |
 | pricing | Adaptador LigaMagic, cache, fallback, totais, histórico (pós-MVP) | Cap. 9, 14.5 |
 | import-export | CSV Manabox, listas de decks, exportação CSV/JSON | Cap. 10 |
-| platform | PWA, papéis PC/celular, offline e sincronização, app nativo (pós-MVP) | Cap. 11, 14.5 |
+| platform | PWA no MVP, APK Android depois, papéis PC/celular, offline e sincronização | Cap. 11, 14.5; decisão 21/12/2026 |
 | friends-privacy | Convites, aceite bilateral, privacidade granular, remoção | Cap. 12 |
 | friend-interests | Declaração, popup de edições, status, as duas áreas, cruzamento (pós-MVP) | Cap. 13, 14.5 |
 | notifications | Notificações somente dentro do app | Cap. 12 e 13 |
@@ -184,7 +186,8 @@ atender ao scan.
   `friends-privacy` / `friend-interests`, nomes já adotados no rascunho (`mvp-draft.md`).
 - **Itens do cap. 14 sem spec própria:** cartas faltando → `decks` (REQ-DEC-09);
   histórico de preços → `pricing` (REQ-PRE-10); cruzamento de interesses → `friend-interests`
-  (REQ-INT-13); app nativo → `platform` (REQ-PLA-09). Todos marcados [Pós-MVP].
+  (REQ-INT-13); APK Android → `platform` (REQ-PLA-09, decisão de 21/12/2026). Todos
+  marcados [Pós-MVP].
 
 ## Changes
 
@@ -213,6 +216,7 @@ atender ao scan.
 | trade-stats | Lista de trocas/vendas e estatísticas | Depois |
 | missing-cards | Visão de cartas faltando para completar um deck | Depois |
 | price-history | Histórico de preços da carta e da coleção | Depois |
+| android-apk | APK Android depois do MVP: TWA se o scan validar no PWA, Capacitor se exigir nativo | Depois do MVP |
 
 **Nota:** o PDF (cap. 18) propõe ainda uma change `offline-read` separada. Neste esqueleto
 ela foi dobrada dentro de `mvp-foundation` (delta de `platform`), seguindo a lista de 8
@@ -270,8 +274,8 @@ uma change pronta.
 - **LigaMagic sem API oficial:** a consulta pode mudar ou ser bloqueada. Mitigação: adaptador
   isolado, cache diário, fallback Scryfall e exibição honesta de data/fonte.
 - **Scan em PWA:** desempenho e acesso à câmera podem variar por aparelho. Mitigação:
-  critério de aceite com cartas reais no app instalado antes de fechar o MVP; app nativo só
-  como plano B fundamentado.
+  critério de aceite com cartas reais no app instalado antes de fechar o MVP; APK Android
+  depois do MVP (REQ-PLA-09), via TWA ou Capacitor conforme essa validação.
 - **Imagens em português incompletas:** nem toda impressão tem imagem no idioma. Mitigação:
   fallback para a imagem em inglês da mesma impressão.
 - **Identificação de foil e dupla face:** maior fonte de erro do scan. Mitigação: correção

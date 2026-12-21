@@ -3,9 +3,11 @@
 ## Purpose
 
 Definir os papéis do PC (navegador) e do celular (app instalado ou navegador), a estratégia
-de PWA instalável e o modo offline — somente leitura no MVP, com gerenciamento no app final.
-Fonte: PDF cap. 11 (HU-PLA-01..04, RN-PLA-01..08, CA-PLA-01..03) e cap. 14.5 (RN-FUT-13,
-app nativo).
+de PWA instalável no MVP, o APK Android depois do MVP e o modo offline — somente leitura
+no MVP, com gerenciamento no app final.
+Fonte: PDF cap. 11 (HU-PLA-01..04, RN-PLA-01..08, CA-PLA-01..03), cap. 14.5 (RN-FUT-13,
+app nativo) e decisão do dono do produto em 21/12/2026: **PWA no MVP, APK depois**, com a
+arquitetura preparada para o APK desde o início.
 
 ## Requirements
 
@@ -39,9 +41,10 @@ app nativo).
 
 - **ID:** REQ-PLA-03
 - **Rastreabilidade:** RN-PLA-03
-- **Texto:** O sistema SHALL usar a estratégia de um único código como PWA instalável. WHEN
-  o PWA se mostrar incapaz de entregar o scan, THEN — e somente então, com evidência — o
-  app nativo separado entra em avaliação (REQ-PLA-09).
+- **Texto:** O sistema SHALL usar a estratégia de um único código como PWA instalável no
+  MVP, sem APK nesta fase. WHEN o MVP é instalado no Android, THEN a instalação é a do
+  PWA (ícone, tela cheia, câmera e offline), sem pacote APK. O APK Android é uma entrega
+  posterior ao MVP (REQ-PLA-09), preparada desde o início por REQ-PLA-10.
 - **Scenario:** PWA como única base
   - **Dado** o app em desenvolvimento
   - **Quando** ele é instalado no celular
@@ -113,13 +116,38 @@ app nativo).
   - **Quando** o usuário abre o scan
   - **Então** o app explica o motivo e oferece a adição manual pela busca
 
-### Requirement: App nativo só se o PWA não entregar o scan [Pós-MVP]
+### Requirement: APK Android depois do MVP [Pós-MVP]
 
 - **ID:** REQ-PLA-09
-- **Rastreabilidade:** RN-FUT-13
-- **Texto:** O sistema SHALL avaliar app nativo, em change própria, somente se testes com
-  cartas reais mostrarem que o PWA não entrega o scan contínuo exigido em REQ-SCA-01.
-- **Scenario:** PWA insuficiente com evidência
-  - **Dado** testes com cartas reais mostrando que o PWA não entrega o scan contínuo
-  - **Quando** a decisão é reavaliada
-  - **Então** o app nativo é avaliado em change própria
+- **Rastreabilidade:** RN-FUT-13 · decisão do dono do produto em 21/12/2026
+- **Texto:** O sistema SHALL gerar um APK Android instalável, em change própria
+  (`android-apk`), somente depois do MVP — não desde o início. WHEN o scan contínuo tiver
+  sido validado com cartas reais no Android do dono do produto, THEN o caminho preferencial
+  é empacotar o próprio PWA como TWA (Trusted Web Activity), reaproveitando o mesmo código.
+  WHEN essa validação mostrar que o scan exige recursos nativos (por exemplo, reconhecimento
+  no aparelho via ML Kit ou controle de câmera que o PWA não entrega), THEN o APK é gerado
+  com Capacitor, reaproveitando a interface web e somando plugins nativos. Em nenhum caso
+  se cria um app nativo separado, com outra base de código.
+- **Scenario:** APK via TWA após validação do scan
+  - **Dado** o MVP validado, com o scan contínuo funcionando no Android do dono do produto
+  - **Quando** a change `android-apk` é executada
+  - **Então** um APK instalável é gerado empacotando o PWA como TWA, sem duplicar a base de código
+- **Scenario:** Scan exigindo recursos nativos
+  - **Dado** testes com cartas reais mostrando que o PWA não entrega o scan contínuo exigido em REQ-SCA-01
+  - **Quando** a change `android-apk` é executada
+  - **Então** o APK é gerado com Capacitor e plugins nativos, reaproveitando a interface web
+
+### Requirement: Arquitetura preparada para o APK desde o MVP [MVP]
+
+- **ID:** REQ-PLA-10
+- **Rastreabilidade:** decisão do dono do produto em 21/12/2026
+- **Texto:** O sistema SHALL nascer preparado para o APK posterior, mesmo sem gerá-lo no
+  MVP: manifest completo com ícones instaláveis, service worker e offline bem feitos,
+  acesso somente por HTTPS e uma única camada de abstração para câmera e scan, em vez de
+  chamadas de câmera espalhadas pelo código. WHEN a change `scan-continuous` for executada,
+  THEN o scan é testado cedo, com cartas reais, no Android do dono do produto, para decidir
+  entre TWA e Capacitor com evidência.
+- **Scenario:** Preparação sem APK no MVP
+  - **Dado** o MVP em desenvolvimento
+  - **Quando** o app é instalado no Android
+  - **Então** ele se instala como PWA completo, e nenhum APK é gerado nesta fase
