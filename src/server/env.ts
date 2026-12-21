@@ -2,9 +2,21 @@ import "server-only";
 
 import { z } from "zod";
 
+/** No .env, `NOME=` significa "não definida". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 // Cada change acrescenta aqui as variáveis que passa a usar.
 const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+  EMAIL_SERVER_HOST: z.string().min(1),
+  EMAIL_SERVER_PORT: z.coerce.number().int().min(1).max(65535),
+  EMAIL_SERVER_USER: optional(z.string()),
+  EMAIL_SERVER_PASSWORD: optional(z.string()),
+  EMAIL_FROM: z.string().min(1),
+  TRUSTED_IP_HEADER: optional(z.string()),
 });
 
 export type Env = z.infer<typeof envSchema>;
