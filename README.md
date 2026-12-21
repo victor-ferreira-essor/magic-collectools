@@ -19,7 +19,7 @@ A ideia é simples: **organizar no PC, escanear no celular**. Nenhuma tarefa ess
 - **Preço:** preço atual de cada carta na **LigaMagic, em R$**, com data e fonte, e valor total estimado da coleção e de cada deck. Scryfall como fallback. **Não** são guardados preços pagos e **não** há alertas de preço.
 - **Busca:** busca global em todas as cartas de Magic (via Scryfall), com filtros de nome, edição, tipo, cor, custo de mana e raridade, e opção de adicionar a carta encontrada à coleção e/ou a um deck; e busca só nas cartas da coleção.
 - **Importação e exportação:** importar a coleção do Manabox via CSV e importar listas prontas de decks (Moxfield, Archidekt, Manabox ou texto). Exportar coleção e decks em CSV/JSON a qualquer momento.
-- **Plataforma:** PC via navegador; celular via app instalado (PWA) ou via navegador — no navegador do celular pode não ter todas as funcionalidades do app instalado. Scan via câmera no app instalado é imprescindível (critério de aceite do MVP). Offline: visualizar a coleção, ver as imagens das cartas e buscar na coleção.
+- **Plataforma:** PC via navegador; celular via app instalado (PWA) ou via navegador — no navegador do celular pode não ter todas as funcionalidades do app instalado. Scan via câmera no app instalado é imprescindível (critério de aceite do MVP). Offline: visualizar a coleção, ver as imagens das cartas e buscar na coleção. **APK Android depois do MVP** (decisão de 21/12/2026: PWA no MVP, APK depois, com a arquitetura preparada desde o início).
 
 ## Objetivos do projeto
 
@@ -44,6 +44,7 @@ A ideia é simples: **organizar no PC, escanear no celular**. Nenhuma tarefa ess
 | Importação Manabox CSV e listas de decks | Sim | Sim |
 | Exportação CSV/JSON | Sim | Sim |
 | PC via navegador / PWA no celular | Sim | Sim |
+| APK Android | Não (PWA instalável) | Sim, depois do MVP |
 | Offline: ver coleção, imagens e buscar | Sim | Sim |
 | Offline: gerenciar a coleção | Não | Sim |
 | Amigos, privacidade e interesses | Não | Sim |
