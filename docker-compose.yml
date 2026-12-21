@@ -24,7 +24,7 @@ services:
     build:
       context: .
       target: migrate
-    environment: &app-env # Entre containers, o banco é `db`, e não `localhost`.
+    environment: &db-env # Entre containers, o banco é `db`, e não `localhost`.
       DATABASE_URL: postgresql://${POSTGRES_USER:-magic}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-magic_collectools}
     depends_on:
       db:
@@ -35,7 +35,15 @@ services:
       context: .
       target: app
     restart: unless-stopped
-    environment: *app-env
+    environment:
+      <<: *db-env
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?defina BETTER_AUTH_SECRET no .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      TRUSTED_IP_HEADER: ${TRUSTED_IP_HEADER:-}
+      # Este Compose é o ambiente local: os e-mails vão sempre para o Mailpit.
+      EMAIL_SERVER_HOST: mailpit
+      EMAIL_SERVER_PORT: 1025
+      EMAIL_FROM: ${EMAIL_FROM:-Magic Collectools <nao-responda@example.com>}
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:

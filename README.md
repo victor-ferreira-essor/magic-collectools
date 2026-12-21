@@ -2,7 +2,7 @@
 
 Organizador de coleção e decks de **Magic: The Gathering** — no PC, pelo navegador, e no celular, por app instalado — com scan contínuo pela câmera e valor da coleção em reais.
 
-> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, com uma página inicial, e o Docker com banco; contas e PWA entram nos próximos PRs dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
+> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, o Docker com banco e as contas com e-mail e senha; o PWA entra no próximo PR dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
 
 ## O problema
 
@@ -121,7 +121,9 @@ magic-collectools/
 
 ## Como rodar
 
-> Por enquanto o app só tem a página inicial. As contas e o PWA chegam nos próximos PRs da `mvp-foundation`.
+> Por enquanto o app tem as contas (cadastro, login e recuperação de senha) e uma coleção vazia. O PWA chega no próximo PR da `mvp-foundation`.
+>
+> Ao criar uma conta, abra o e-mail de confirmação em http://localhost:8025: no ambiente local, nenhuma mensagem sai da máquina.
 
 Há dois jeitos, conforme o que você quer fazer:
 
@@ -166,7 +168,7 @@ npm run dev
 
 Para encerrar, use `Ctrl+C` no app e `docker compose stop` para o banco e o e-mail.
 
-Antes de enviar o código, rode as verificações do CI:
+Antes de enviar o código, rode as verificações do CI, com o banco e o Mailpit ligados:
 
 ```bash
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:integration
@@ -204,6 +206,8 @@ Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose s
 - **"Variáveis de ambiente com problema":** falta preencher algo no `.env`; a mensagem diz qual variável.
 - **`/api/health` responde `unavailable`:** o banco está parado ou a senha não confere. Veja `docker compose ps`.
 - **A senha do banco não é aceita:** ela é gravada na primeira subida, e mudar o `.env` depois não a altera. Volte à senha antiga ou, se puder perder os dados, recrie o banco com `docker compose down -v`.
+- **Entrar ou criar conta falha ao abrir o app por outro endereço ou porta:** `BETTER_AUTH_URL` precisa ser o endereço que aparece no navegador. Ajuste no `.env` e reinicie o app.
+- **"Muitas tentativas":** espere um minuto. Sem `TRUSTED_IP_HEADER`, o limite soma os acessos de todos; ao publicar o app atrás de um proxy, configure essa variável (veja o `.env.example`).
 - **Porta ocupada:** defina `APP_PORT` (só no Docker), `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`. Para o `npm run dev`, use `npm run dev -- --port 3001`.
 
 ### Se o seu `.env` é anterior ao Docker do app
@@ -227,8 +231,8 @@ Compare-o com o `.env.example` atual e:
 | `npm run format:check` | Confere a formatação, sem alterar arquivos |
 | `npm run typecheck` | Confere os tipos |
 | `npm test` | Testes de unidade |
-| `npm run test:integration` | Testes com PostgreSQL, em um banco separado com sufixo `_test` |
-| `npm run test:e2e` | Testes ponta a ponta; exige `npm run build` antes, sempre que o código mudar |
+| `npm run test:integration` | Testes com PostgreSQL e Mailpit, em um banco separado com sufixo `_test` |
+| `npm run test:e2e` | Testes ponta a ponta, em um banco com sufixo `_e2e`; exige `npm run build` antes, sempre que o código mudar |
 | `npm run db:migrate` | Cria e aplica uma migration a partir do `schema.prisma` |
 | `npm run db:deploy` | Aplica as migrations pendentes |
 | `./scripts/testar-compose.sh` | Testa a subida do Docker do zero, isolada do ambiente local |

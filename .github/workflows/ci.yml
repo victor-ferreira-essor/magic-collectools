@@ -46,6 +46,11 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s
           --health-timeout 5s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 127.0.0.1:1025:1025
+          - 127.0.0.1:8025:8025
     env:
       DATABASE_URL: postgresql://postgres@localhost:5432/magic_collectools
     steps:
@@ -73,6 +78,24 @@ jobs:
     name: Ponta a ponta
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          # Banco descartável, acessível só dentro do job
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s
+          --health-timeout 5s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 127.0.0.1:1025:1025
+          - 127.0.0.1:8025:8025
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/magic_collectools
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

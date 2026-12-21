@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 tmp=$(mktemp -d)
 export APP_PORT=3200 POSTGRES_PORT=55439 MAILPIT_SMTP_PORT=11025 MAILPIT_WEB_PORT=18025
+export BETTER_AUTH_URL="http://localhost:$APP_PORT"
 sed -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
   -e "s/^BETTER_AUTH_SECRET=$/BETTER_AUTH_SECRET=$(openssl rand -hex 32)/" .env.example >"$tmp/env"
 
@@ -25,12 +26,21 @@ saudavel || falhar "/api/health não respondeu ok"
 [[ -z $(compose exec -T app find /app -name '.env*' -not -path '*/node_modules/*') ]] || falhar "há .env na imagem"
 curl -sf --max-time 10 "http://localhost:$MAILPIT_WEB_PORT/readyz" >/dev/null || falhar "o Mailpit não respondeu"
 
+curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/api/auth/sign-up/email" \
+  -H "content-type: application/json" \
+  -d '{"name":"teste","username":"teste","email":"teste@example.com","password":"senha-de-teste"}' ||
+  falhar "o cadastro não funcionou"
+for _ in {1..20}; do
+  curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep -q "teste@example.com" && break
+  sleep 0.5
+done
+curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep -q "teste@example.com" ||
+  falhar "o e-mail de confirmação não chegou"
+
 echo "2. Persistência após down e up"
-sql "CREATE TABLE teste_persistencia AS SELECT 42 AS valor"
 compose down
 compose up -d --wait app || falhar "o Compose não voltou"
-[[ $(sql "SELECT valor FROM teste_persistencia") == 42 ]] || falhar "os dados não persistiram"
-sql "DROP TABLE teste_persistencia"
+[[ $(sql "SELECT count(*) FROM \"user\" WHERE username = 'teste'") == 1 ]] || falhar "os dados não persistiram"
 
 echo "3. Migration inválida impede o app de subir"
 compose down
