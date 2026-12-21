@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
+import { RequiresConnection } from "@/components/offline/connection-status";
 import type { AccountError } from "@/lib/account-errors";
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX, USERNAME_MIN } from "@/lib/account-rules";
 
@@ -66,13 +67,15 @@ export function Field({ label, hint, error, ...input }: FieldProps) {
 export function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
   const t = useTranslations("Account");
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="min-h-11 w-full rounded-md bg-zinc-900 px-4 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-    >
-      {pending ? t("submitting") : children}
-    </button>
+    <RequiresConnection>
+      <button
+        type="submit"
+        disabled={pending}
+        className="min-h-11 w-full rounded-md bg-zinc-900 px-4 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+      >
+        {pending ? t("submitting") : children}
+      </button>
+    </RequiresConnection>
   );
 }
 

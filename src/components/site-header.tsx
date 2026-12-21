@@ -2,6 +2,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { ConnectionStatus } from "./offline/connection-status";
+
 export function SiteHeader({ children }: { children?: ReactNode }) {
   const t = useTranslations("App");
 
@@ -13,6 +15,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         </Link>
         {children && <div className="flex min-w-0 items-center gap-4 text-sm">{children}</div>}
       </div>
+      <ConnectionStatus />
     </header>
   );
 }

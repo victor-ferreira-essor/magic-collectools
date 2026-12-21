@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SignOutButton } from "@/components/account/sign-out-button";
+import { CollectionSync } from "@/components/offline/collection-sync";
 import { PageMain } from "@/components/page-main";
 import { SiteHeader } from "@/components/site-header";
 import { requireUser } from "@/server/session";
@@ -14,7 +15,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <span className="truncate">{user.username}</span>
         <SignOutButton />
       </SiteHeader>
-      <PageMain>{children}</PageMain>
+      <PageMain>
+        {children}
+        <CollectionSync userId={user.id} />
+      </PageMain>
     </>
   );
 }
