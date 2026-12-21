@@ -15,8 +15,9 @@ export default defineConfig([
       "no-restricted-syntax": [
         "error",
         {
+          // Texto direto no atributo ou em uma condição; chaves passadas a `t()` são aceitas.
           selector:
-            "JSXAttribute[name.name=/^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/] Literal[value=/\\S/]",
+            "JSXAttribute[name.name=/^(alt|title|placeholder|label|hint|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/] > :matches(Literal[value=/\\S/], JSXExpressionContainer > :matches(Literal[value=/\\S/], TemplateLiteral, ConditionalExpression > Literal[value=/\\S/], LogicalExpression > Literal[value=/\\S/]))",
           message: "Use o catálogo em src/messages em vez de texto fixo.",
         },
       ],

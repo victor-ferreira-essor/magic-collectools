@@ -1,19 +1,29 @@
-import { expect, test } from "@playwright/test";
-
 import messages from "../../src/messages/pt-BR.json" with { type: "json" };
 
-test("a página inicial abre em pt-BR e cabe na tela", async ({ page }) => {
-  await page.goto("/");
+import { expect, test } from "./fixtures";
 
-  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
-  await expect(page).toHaveTitle(messages.App.name);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.Home.title);
+const pages = {
+  "/": messages.Home.title,
+  "/criar-conta": messages.Account.signUp.title,
+  "/entrar": messages.Account.signIn.title,
+  "/esqueci-senha": messages.Account.forgot.title,
+  "/redefinir-senha?token=x": messages.Account.reset.title,
+};
 
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
-});
+for (const [path, title] of Object.entries(pages)) {
+  test(`${path} abre em pt-BR e cabe na tela`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(page).toHaveTitle(new RegExp(messages.App.name));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+}
 
 test("um endereço inexistente mostra a página de erro em pt-BR", async ({ page }) => {
   const response = await page.goto("/nao-existe");

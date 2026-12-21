@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3100;
-const baseURL = `http://localhost:${port}`;
+import { testEnv } from "./tests/support/env";
+
+const env = testEnv("_e2e");
+const baseURL = env.BETTER_AUTH_URL;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -16,10 +18,8 @@ export default defineConfig({
   ],
   webServer: {
     // Testa o build de produção; rode `npm run build` antes.
-    command: `npm run start -- --port ${port}`,
+    command: `npm run db:deploy && npm run start -- --port ${new URL(baseURL).port}`,
     url: baseURL,
-    env: {
-      DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://e2e:e2e@localhost:5432/e2e",
-    },
+    env,
   },
 });
