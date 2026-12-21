@@ -2,7 +2,7 @@
 
 Organizador de coleção e decks de **Magic: The Gathering** — no PC, pelo navegador, e no celular, por app instalado — com scan contínuo pela câmera e valor da coleção em reais.
 
-> **Status atual:** MVP aprovado em 04/12/2026. **Ainda não há código neste repositório** — só especificação, rascunho de alinhamento e a estrutura inicial. A primeira change de implementação é a `mvp-foundation` (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
+> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existe a base do app, com uma página inicial; banco, contas e PWA entram nos próximos PRs dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
 
 ## O problema
 
@@ -82,6 +82,9 @@ magic-collectools/
 ├── .env.example              # variáveis de ambiente (sem valores reais)
 ├── .gitignore
 ├── docker-compose.yml        # PostgreSQL; serviço do app entra na mvp-foundation
+├── .github/workflows/        # CI: qualidade, ponta a ponta, segredos e specs
+├── src/                      # código do app (rotas, componentes, servidor, textos)
+├── tests/e2e/                # testes ponta a ponta (Playwright)
 ├── docs/
 │   ├── README.md             # o que há em docs/
 │   ├── mvp-draft.md          # rascunho de alinhamento (histórico)
@@ -116,20 +119,35 @@ magic-collectools/
 
 ## Como rodar
 
-> **Ainda não é possível rodar o app: não há código, Dockerfile nem `package.json` neste repositório.** Eles serão criados pela change `mvp-foundation`.
+> Por enquanto o app só tem a página inicial. Ele ainda não usa o banco; o Docker do app e as migrations chegam nos próximos PRs da `mvp-foundation`.
 
-Pré-requisitos (para quando a fundação existir):
+Pré-requisitos: Git e Node.js 24 (versão em `.nvmrc`), com npm. O Docker só é necessário para subir o banco.
 
-- Docker e Docker Compose (para o PostgreSQL e, depois, para o app)
-- Node.js 22.20+ (versão exigida pela CLI do OpenSpec) e npm
-- Git
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-Passos previstos (a confirmar na `mvp-foundation`):
+O app abre em http://localhost:3000. Nunca commite o `.env`. Se faltar alguma variável, o app não inicia e mostra o nome dela.
 
-1. Clonar o repositório e entrar na pasta.
-2. Copiar `.env.example` para `.env` e preencher com valores locais (nunca commitar o `.env`).
-3. Subir o banco com `docker compose up -d db`.
-4. Rodar as migrations e subir o app — comandos a definir na `mvp-foundation`.
+### Comandos de desenvolvimento
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Sobe o app com recarga automática |
+| `npm run build` | Gera o build de produção |
+| `npm run start` | Serve o build de produção |
+| `npm run lint` | ESLint, que também recusa texto fixo nas telas |
+| `npm run format` | Formata o código com Prettier |
+| `npm run format:check` | Confere a formatação, sem alterar arquivos |
+| `npm run typecheck` | Confere os tipos |
+| `npm test` | Testes de unidade |
+| `npm run test:e2e` | Testes ponta a ponta sobre o build de produção |
+
+Antes do primeiro `npm run test:e2e`, instale o navegador com `npx playwright install chromium` (no Linux, acrescente `--with-deps` se faltarem bibliotecas). Rode `npm run build` antes, sempre que o código mudar.
+
+Os textos da interface ficam em `src/messages/pt-BR.json`, nunca escritos direto nos componentes.
 
 ## Como contribuir
 
@@ -172,7 +190,7 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 - [ ] Os requisitos da spec têm cenário Dado/Quando/Então e cobrem o que o código faz?
 - [ ] O código implementa **só** o que a change aprovou — sem extras, sem "aproveitar para" mudar outra coisa?
 - [ ] Nenhum segredo foi commitado? (Veja a seção abaixo.)
-- [ ] Lint, testes e build passam? (A definir na `mvp-foundation`: GitHub Actions para lint/teste/build a cada push.)
+- [ ] Lint, formatação, tipos, testes e build passam? (O GitHub Actions confere a cada push.)
 - [ ] O comportamento foi testado com dados reais quando a spec exige — por exemplo, o scan deve ser testado com cartas reais antes de fechar o MVP.
 - [ ] A documentação afetada foi atualizada (README, `docs/` ou a própria spec)?
 
@@ -206,7 +224,6 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 - Destino e domínio do deploy.
 - Bloqueio de usuários (hoje só existe remoção de amizade).
 - Detalhamento fino de wishlist, trocas/vendas e estatísticas (será definido nas changes dessas funcionalidades).
-- Comandos exatos de como rodar o app, lint/teste/build e CI (a definir na `mvp-foundation`).
 
 ## Links
 

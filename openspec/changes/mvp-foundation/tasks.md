@@ -23,13 +23,13 @@
 
 ## 3. PR 2: base do app e CI
 
-- [ ] 3.1 Criar o app Next.js com TypeScript e Tailwind, nas versões exatas do design, com `.nvmrc`. Verificar: `npm ci` sem avisos de peer dependency e `npm run build` com sucesso.
-- [ ] 3.2 Configurar ESLint, Prettier e `tsc` em modo estrito. Verificar: `npm run lint`, `npm run format:check` e `npm run typecheck` passam, e um erro proposital faz cada um falhar.
-- [ ] 3.3 [P1] Configurar o `next-intl` com o catálogo `pt-BR` e criar o layout base responsivo. Verificar: o lint recusa texto fixo em componente, e teste ponta a ponta abre a página inicial em desktop e celular, com `lang="pt-BR"`.
-- [ ] 3.4 Validar variáveis de ambiente na inicialização. Verificar: teste mostra que a falta de uma variável cita o nome dela e nunca imprime valores.
-- [ ] 3.5 Configurar Vitest e Playwright. Verificar: `npm test` e `npm run test:e2e` rodam ao menos um teste real cada.
+- [x] 3.1 Criar o app Next.js com TypeScript e Tailwind, nas versões exatas do design, com `.nvmrc`. Verificar: `npm ci` sem avisos de peer dependency e `npm run build` com sucesso.
+- [x] 3.2 Configurar ESLint, Prettier e `tsc` em modo estrito. Verificar: `npm run lint`, `npm run format:check` e `npm run typecheck` passam, e um erro proposital faz cada um falhar.
+- [x] 3.3 [P1] Configurar o `next-intl` com o catálogo `pt-BR` e criar o layout base responsivo. Verificar: o lint recusa texto fixo em componente, e teste ponta a ponta abre a página inicial em desktop e celular, com `lang="pt-BR"`.
+- [x] 3.4 Validar variáveis de ambiente na inicialização. Verificar: teste mostra que a falta de uma variável cita o nome dela e nunca imprime valores.
+- [x] 3.5 Configurar Vitest e Playwright. Verificar: `npm test` e `npm run test:e2e` rodam ao menos um teste real cada.
 - [ ] 3.6 Criar o workflow de CI com qualidade, ponta a ponta, gitleaks no histórico completo e `openspec validate`, com permissão de leitura e actions fixadas por SHA. Verificar: todos os jobs verdes no PR e nenhum segredo cadastrado no GitHub.
-- [ ] 3.7 Documentar no README os comandos de desenvolvimento. Verificar: cada comando foi executado como está escrito.
+- [x] 3.7 Documentar no README os comandos de desenvolvimento. Verificar: cada comando foi executado como está escrito.
 
 ## 4. PR 3: banco e Docker
 
