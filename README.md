@@ -64,7 +64,7 @@ A visão completa está em [openspec/project.md](openspec/project.md) e na espec
 |---|---|
 | Aplicação | Next.js + TypeScript + Tailwind CSS — um único código para PC (navegador) e celular (PWA instalável) |
 | Banco de dados | PostgreSQL + Prisma |
-| Autenticação | E-mail e senha no MVP; Google OAuth somado no app final (Auth.js/NextAuth ou equivalente) |
+| Autenticação | E-mail e senha no MVP, com Better Auth; Google OAuth somado no app final |
 | Dados das cartas | Scryfall como fonte da verdade: nome, edição, raridade, texto e imagem |
 | Preços | Adaptador LigaMagic (fonte principal, R$) com cache diário; Scryfall como fallback |
 | Imagens | URLs oficiais do Scryfall por `scryfall_id`; Moxfield como alternativa |
@@ -156,10 +156,10 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 ### Issues e pull requests
 
 - **Antes de abrir um PR, abra (ou vincule) uma issue** descrevendo o problema ou a proposta, e a change OpenSpec correspondente. PR sem change aprovada não é aceito, salvo correções triviais de documentação ou de texto (typo, link quebrado).
-- **Um PR = uma change.** Não misture duas changes, refatorações grandes e correções no mesmo PR.
+- **Uma change pode ter vários PRs; um PR nunca mistura changes.** Quando a change é grande, divida-a em PRs pequenos e em sequência, conforme o `tasks.md`, cada um deixando `main` funcionando. Não misture refatorações grandes e correções no mesmo PR.
 - **Título do PR:** `change(<nome-da-change>): <resumo curto>`, por exemplo: `change(scan-continuous): scan contínuo no app instalado`.
 - **Descrição do PR:** link para a change, o que foi feito, o que ficou fora, como testar (incluindo o critério de aceite da spec) e, se houver, prints ou vídeo do fluxo.
-- **Branch:** crie a partir de `main`, com o nome `change/<nome-da-change>` (ou `fix/<assunto>` para correções triviais sem change). Não commite direto em `main`.
+- **Branch:** crie a partir de `main`, com o nome `change/<nome-da-change>`, mais um sufixo quando houver vários PRs, como `change/mvp-foundation-docker` (ou `fix/<assunto>` para correções triviais sem change). Não commite direto em `main`.
 - **Commits:** mensagens curtas, no imperativo e em português ou inglês — escolha uma e mantenha no PR. Exemplos: `adiciona scan contínuo com feedback sonoro`, `corrige aviso de alocação em decks`.
 - **Branch principal:** `main`. Não há branch de desenvolvimento separada por enquanto — a definir se o projeto crescer.
 
@@ -197,10 +197,9 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 
 ## A definir
 
-- Idioma da interface (proposta: português, sem confirmação explícita).
 - Formato de cada um dos 4 decks atuais (para os dados iniciais de teste).
 - Deck de teste: "World Shaper" foi sugerido, não confirmado.
-- Provedor de e-mail (necessário para verificação de conta e recuperação de senha).
+- Provedor de e-mail real, a escolher junto com o deploy (no ambiente local, usa-se o Mailpit).
 - Credenciais do Google OAuth (só na fase do app final).
 - Destino e domínio do deploy.
 - Bloqueio de usuários (hoje só existe remoção de amizade).

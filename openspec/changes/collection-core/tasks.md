@@ -18,8 +18,15 @@
 - [ ] 3.2 Detalhe da carta: mostrar o deck como local prioritário quando alocada (CA-COL-02); senão, pasta/caixa.
 - [ ] 3.3 Imagem oficial em alta qualidade, com fallback para inglês (mesma impressão).
 
-## 4. Validação
+## 4. Leitura offline com dados reais
 
-- [ ] 4.1 Confirmar que nenhum campo ou valor de preço pago aparece em tela, relatório ou exportação (CA-COL-03).
-- [ ] 4.2 Confirmar que a coleção é privada por padrão.
-- [ ] 4.3 Rodar `openspec validate`.
+> Conclui o aceite da leitura offline iniciada em `mvp-foundation` (decisão P4 do design dela).
+
+- [ ] 4.1 Ligar os dados reais da coleção ao snapshot offline, incluindo o download das imagens.
+- [ ] 4.2 Validar CA-PLA-01 no celular: em modo avião, abrir a coleção, ver uma carta com imagem e encontrá-la pela busca.
+
+## 5. Validação
+
+- [ ] 5.1 Confirmar que nenhum campo ou valor de preço pago aparece em tela, relatório ou exportação (CA-COL-03).
+- [ ] 5.2 Confirmar que a coleção é privada por padrão.
+- [ ] 5.3 Rodar `openspec validate`.

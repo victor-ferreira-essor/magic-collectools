@@ -75,7 +75,7 @@ valores) ficam lentas e confinadas à tela do celular.
 |---|---|
 | Aplicação | Next.js + TypeScript + Tailwind CSS — um único código para PC (navegador) e celular (PWA instalável) |
 | Banco de dados | PostgreSQL com Prisma (modelagem e migrations) |
-| Autenticação | E-mail e senha no MVP; Google OAuth somado no app final (Auth.js/NextAuth ou equivalente) |
+| Autenticação | E-mail e senha no MVP, com Better Auth (decisão na change `mvp-foundation`); Google OAuth somado no app final |
 | Dados das cartas | Scryfall como fonte da verdade: nome, edição, raridade, tipos, imagem. Sincronização periódica por dados em lote (bulk), não carta a carta |
 | Preços | Adaptador LigaMagic (fonte principal, R$) com cache diário; Scryfall como fallback |
 | Imagens | URLs oficiais do Scryfall por `scryfall_id` (tamanhos `normal`/`large`/`png`); Moxfield como alternativa quando faltar a impressão ou o idioma. Imagem em português quando existir; se não existir, cair para a imagem em inglês da mesma impressão |
@@ -261,8 +261,8 @@ uma change pronta.
 |---|---|
 | Formato de cada um dos 4 decks atuais | Não confirmado deck a deck. Impacta apenas os dados iniciais de teste, não o modelo — o formato é escolhido por deck (REQ-DEC-01) |
 | Deck de teste | "World Shaper" foi sugerido, não confirmado. Será o deck usado nos testes de aceite de decks e scan, se confirmado |
-| Idioma da interface | A proposta é português, sem confirmação explícita. Deve ser fechado antes da change mvp-foundation |
-| Provedor de e-mail | Necessário para verificação de conta e recuperação de senha (REQ-AUT-02/03). A definir na change de fundação |
+| Idioma da interface | **Decidido em 21/12/2026:** só português no MVP, com os textos centralizados no código |
+| Provedor de e-mail | **Decidido em parte em 21/12/2026:** envio por SMTP, com Mailpit no ambiente local. O provedor real é escolhido junto com o deploy e o domínio |
 | Credenciais do Google OAuth | Necessárias só na fase do app final (change google-oauth); não bloqueiam o MVP |
 | Destino e domínio do deploy | Não definidos. Docker é o requisito (REQ-INF-02); a escolha do destino fica para depois do MVP funcional |
 | Seleção de repositórios na autorização do GitHub | A autorização foi concluída, mas a seleção de repositórios acessíveis ainda estava pendente por parte do dono da conta — passo necessário para automações sobre o repositório magic-collectools |
