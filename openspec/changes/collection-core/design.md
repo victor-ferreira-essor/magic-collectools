@@ -147,7 +147,8 @@ em 22/12/2026, para responder rápido. Na base real, 13 textos de 3 letras levar
 | Remover | Sempre pede confirmação. Com alocações, a API recusa a primeira tentativa e devolve os decks afetados; confirmada, remove o item e as alocações |
 | Excluir um local | Pede confirmação; os itens passam a "Sem local" e se juntam aos idênticos |
 
-Edição e junção rodam em uma transação. Toda consulta parte do usuário da sessão; o item de outra conta
+Toda gravação roda em uma transação e uma por vez em cada conta, com uma trava na linha do usuário: duas abas não
+disputam o mesmo item (ajuste feito na implementação). Toda consulta parte do usuário da sessão; o item de outra conta
 responde como inexistente (404), sem revelar que existe.
 
 ### 4. Rotas

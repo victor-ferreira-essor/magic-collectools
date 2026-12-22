@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Card } from "@/generated/prisma/client";
+import type { Card, Prisma } from "@/generated/prisma/client";
 import { FINISHES, LANGUAGES } from "@/lib/cards";
 import { normalizeText } from "@/lib/search";
 
@@ -70,6 +70,20 @@ export async function listPrintings(oracleId: string): Promise<Printing[]> {
   });
   const printings = Map.groupBy(cards, (card) => `${card.setCode}|${card.collectorNumber}`);
   return [...printings.values()].map(toPrinting);
+}
+
+/** A impressão de uma carta, a partir do id dela em qualquer idioma. */
+export async function findPrinting(
+  cardId: string,
+  db: Prisma.TransactionClient = getDb(),
+): Promise<Printing | null> {
+  const card = await db.card.findUnique({ where: { id: cardId } });
+  if (!card) return null;
+  const { setCode, collectorNumber } = card;
+  const cards = await db.card.findMany({
+    where: { setCode, collectorNumber, replaced: false },
+  });
+  return toPrinting(cards.length > 0 ? cards : [card]);
 }
 
 function toPrinting(cards: Card[]): Printing {

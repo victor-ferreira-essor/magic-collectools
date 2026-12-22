@@ -1,8 +1,15 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { DELETE, PATCH } from "@/app/api/colecao/itens/[id]/route";
+import { POST } from "@/app/api/colecao/itens/route";
+import { addItem, removeItem, updateItem } from "@/server/collection/items";
+import { createLocation } from "@/server/collection/locations";
 import { getDb } from "@/server/db";
 
 import { clearCards, newCard, newDeck, newUser } from "../support/collection";
+import { newSession } from "../support/session";
 
 let userId: string;
 
@@ -69,5 +76,350 @@ describe("tabelas da coleção", () => {
     for (const { column_name } of columns) {
       expect(column_name).not.toMatch(/price|cost|paid|value|preco|valor/i);
     }
+  });
+});
+
+const itemsOf = (owner: string) =>
+  getDb().collectionItem.findMany({ where: { userId: owner }, orderBy: { createdAt: "asc" } });
+const nobody = randomUUID();
+
+describe("adicionar itens", () => {
+  let cardId: string;
+  const input = () => ({ cardId, quantity: 1, finish: "nonfoil" as const, language: "en" });
+
+  beforeEach(async () => {
+    cardId = (await newCard()).id;
+  });
+
+  it("guarda todos os atributos, com Near Mint quando a condição não é informada", async () => {
+    const location = await createLocation(userId, "Pasta azul");
+    const { id, quantity } = await addItem(userId, {
+      ...input(),
+      quantity: 3,
+      finish: "foil",
+      language: "pt",
+      locationId: location.id,
+    });
+
+    expect(quantity).toBe(3);
+    expect(await itemsOf(userId)).toMatchObject([
+      {
+        id,
+        cardId,
+        quantity: 3,
+        finish: "foil",
+        condition: "NM",
+        language: "pt",
+        locationId: location.id,
+      },
+    ]);
+  });
+
+  it("soma ao item idêntico e separa o que difere em qualquer atributo", async () => {
+    const { id: locationId } = await createLocation(userId, "Caixa");
+    const first = await addItem(userId, { ...input(), quantity: 2 });
+
+    expect(await addItem(userId, input())).toEqual({ id: first.id, quantity: 3 });
+    await addItem(userId, { ...input(), finish: "foil" });
+    await addItem(userId, { ...input(), condition: "SP" });
+    await addItem(userId, { ...input(), language: "pt" });
+    await addItem(userId, { ...input(), locationId });
+
+    expect((await itemsOf(userId)).map(({ quantity }) => quantity)).toEqual([3, 1, 1, 1, 1]);
+  });
+
+  it("soma dez adições simultâneas em um só item", async () => {
+    await Promise.all(Array.from({ length: 10 }, () => addItem(userId, input())));
+
+    expect(await itemsOf(userId)).toMatchObject([{ quantity: 10 }]);
+  });
+
+  it("não mistura itens de contas diferentes", async () => {
+    const other = await newUser();
+    await addItem(userId, input());
+    await addItem(other, input());
+
+    expect(await itemsOf(userId)).toMatchObject([{ quantity: 1 }]);
+    expect(await itemsOf(other)).toMatchObject([{ quantity: 1 }]);
+  });
+
+  it("usa a impressão em inglês como base, seja qual for a carta informada", async () => {
+    const portuguese = await newCard({ lang: "pt", printedName: "Raio" });
+    await addItem(userId, { ...input(), cardId: portuguese.id, language: "pt" });
+    await addItem(userId, { ...input(), language: "pt" });
+
+    expect(await itemsOf(userId)).toMatchObject([{ cardId, quantity: 2 }]);
+  });
+
+  it("recusa acabamento que a impressão não tem", async () => {
+    await expect(addItem(userId, { ...input(), finish: "etched" })).rejects.toMatchObject({
+      code: "FINISH_UNAVAILABLE",
+      status: 400,
+    });
+  });
+
+  it("aceita um idioma raro só na impressão que existe nele", async () => {
+    const phyrexian = await newCard({ lang: "ph", collectorNumber: "500" });
+    await addItem(userId, { ...input(), cardId: phyrexian.id, language: "ph" });
+
+    expect(await itemsOf(userId)).toMatchObject([{ cardId: phyrexian.id, language: "ph" }]);
+    await expect(addItem(userId, { ...input(), language: "ph" })).rejects.toMatchObject({
+      code: "LANGUAGE_UNAVAILABLE",
+      status: 400,
+    });
+  });
+
+  it("recusa carta que não existe e local inexistente ou de outra conta", async () => {
+    await expect(addItem(userId, { ...input(), cardId: nobody })).rejects.toMatchObject({
+      code: "CARD_NOT_FOUND",
+      status: 404,
+    });
+    const theirs = await createLocation(await newUser(), "Pasta");
+    for (const locationId of [nobody, theirs.id]) {
+      await expect(addItem(userId, { ...input(), locationId })).rejects.toMatchObject({
+        code: "LOCATION_NOT_FOUND",
+        status: 404,
+      });
+    }
+    expect(await itemsOf(userId)).toEqual([]);
+  });
+});
+
+describe("editar itens", () => {
+  let cardId: string;
+  const add = (changes: object = {}) =>
+    addItem(userId, { cardId, quantity: 1, finish: "nonfoil", language: "en", ...changes });
+
+  beforeEach(async () => {
+    cardId = (await newCard()).id;
+  });
+
+  it("CA-COL-01: reduzir abaixo do alocado salva e devolve os decks afetados", async () => {
+    const { id } = await add({ quantity: 3 });
+    await newDeck(userId, "World Shaper", { [id]: 2 });
+
+    expect(await updateItem(userId, id, { quantity: 2 })).toMatchObject({ overAllocated: [] });
+    expect(await updateItem(userId, id, { quantity: 1 })).toEqual({
+      id,
+      merged: false,
+      overAllocated: [{ deck: "World Shaper", quantity: 2 }],
+    });
+    expect(await itemsOf(userId)).toMatchObject([{ quantity: 1 }]);
+  });
+
+  it("soma as alocações de vários decks para avisar", async () => {
+    const { id } = await add({ quantity: 3 });
+    await newDeck(userId, "Zumbis", { [id]: 1 });
+    await newDeck(userId, "Elfos", { [id]: 2 });
+
+    expect((await updateItem(userId, id, { quantity: 2 })).overAllocated).toEqual([
+      { deck: "Elfos", quantity: 2 },
+      { deck: "Zumbis", quantity: 1 },
+    ]);
+  });
+
+  it("muda só o que foi enviado, e tira do local com null", async () => {
+    const { id: locationId } = await createLocation(userId, "Caixa");
+    const { id } = await add({ condition: "HP", quantity: 2, locationId });
+
+    await updateItem(userId, id, { language: "pt" });
+    expect(await itemsOf(userId)).toMatchObject([
+      { id, condition: "HP", quantity: 2, language: "pt", locationId },
+    ]);
+    await updateItem(userId, id, { locationId: null });
+    expect(await itemsOf(userId)).toMatchObject([{ id, locationId: null }]);
+  });
+
+  it("muda a edição, conferindo o acabamento e a impressão de base", async () => {
+    const { id } = await add({ finish: "foil" });
+    const english = await newCard({ setCode: "clu", finishes: ["nonfoil"] });
+    const portuguese = await newCard({ setCode: "clu", lang: "pt", finishes: ["nonfoil"] });
+
+    await expect(updateItem(userId, id, { cardId: portuguese.id })).rejects.toMatchObject({
+      code: "FINISH_UNAVAILABLE",
+    });
+    await updateItem(userId, id, { cardId: portuguese.id, finish: "nonfoil" });
+    expect(await itemsOf(userId)).toMatchObject([{ id, cardId: english.id, finish: "nonfoil" }]);
+  });
+
+  it("junta com o item que ficou idêntico, somando quantidades e alocações", async () => {
+    const kept = await add({ quantity: 2 });
+    const edited = await add({ quantity: 1, condition: "SP" });
+    const shared = await newDeck(userId, "Os dois", { [kept.id]: 1, [edited.id]: 1 });
+    const single = await newDeck(userId, "Só o editado", { [edited.id]: 1 });
+
+    expect(await updateItem(userId, edited.id, { condition: "NM" })).toEqual({
+      id: kept.id,
+      merged: true,
+      overAllocated: [],
+    });
+
+    expect(await itemsOf(userId)).toMatchObject([{ id: kept.id, quantity: 3 }]);
+    const allocations = await getDb().allocation.findMany({ where: { itemId: kept.id } });
+    expect(new Map(allocations.map((one) => [one.deckId, one.quantity]))).toEqual(
+      new Map([
+        [shared.id, 2],
+        [single.id, 1],
+      ]),
+    );
+  });
+
+  it("aguenta edições simultâneas que igualam os mesmos itens", async () => {
+    const [first, second, third] = [
+      await add(),
+      await add({ condition: "SP" }),
+      await add({ condition: "MP" }),
+    ];
+
+    const results = await Promise.allSettled([
+      updateItem(userId, first.id, { condition: "D" }),
+      updateItem(userId, second.id, { condition: "D" }),
+      updateItem(userId, third.id, { condition: "D" }),
+      add({ condition: "D" }),
+    ]);
+
+    expect(results.map(({ status }) => status)).toEqual(Array(4).fill("fulfilled"));
+    expect(await itemsOf(userId)).toMatchObject([{ condition: "D", quantity: 4 }]);
+  });
+
+  it("não alcança o item nem o local de outra conta", async () => {
+    const { id } = await add();
+    const other = await newUser();
+    const theirs = await createLocation(other, "Pasta");
+
+    await expect(updateItem(other, id, { quantity: 9 })).rejects.toMatchObject({
+      code: "ITEM_NOT_FOUND",
+      status: 404,
+    });
+    await expect(updateItem(userId, id, { locationId: theirs.id })).rejects.toMatchObject({
+      code: "LOCATION_NOT_FOUND",
+    });
+    expect(await itemsOf(userId)).toMatchObject([{ quantity: 1, locationId: null }]);
+  });
+});
+
+describe("remover itens", () => {
+  let id: string;
+
+  beforeEach(async () => {
+    const { id: cardId } = await newCard();
+    ({ id } = await addItem(userId, { cardId, quantity: 2, finish: "foil", language: "en" }));
+  });
+
+  it("sem alocação, remove direto", async () => {
+    expect(await removeItem(userId, id, { confirmed: false })).toEqual({ removed: true });
+    expect(await itemsOf(userId)).toEqual([]);
+  });
+
+  it("com alocação, só remove depois de confirmar, e os decks continuam", async () => {
+    await newDeck(userId, "Zumbis", { [id]: 1 });
+    await newDeck(userId, "Elfos", { [id]: 1 });
+
+    expect(await removeItem(userId, id, { confirmed: false })).toEqual({
+      removed: false,
+      decks: ["Elfos", "Zumbis"],
+    });
+    expect(await itemsOf(userId)).toHaveLength(1);
+
+    expect(await removeItem(userId, id, { confirmed: true })).toEqual({ removed: true });
+    expect(await itemsOf(userId)).toEqual([]);
+    expect(await getDb().allocation.count({ where: { itemId: id } })).toBe(0);
+    expect(await getDb().deck.count({ where: { userId } })).toBe(2);
+  });
+
+  it("não alcança o item de outra conta", async () => {
+    await expect(removeItem(await newUser(), id, { confirmed: true })).rejects.toMatchObject({
+      code: "ITEM_NOT_FOUND",
+    });
+    expect(await itemsOf(userId)).toHaveLength(1);
+  });
+});
+
+describe("rotas de itens", () => {
+  let session: Awaited<ReturnType<typeof newSession>>;
+  let cardId: string;
+
+  beforeAll(async () => {
+    session = await newSession();
+  });
+  beforeEach(async () => {
+    cardId = (await newCard()).id;
+  });
+
+  const request = (method: string, path: string, body?: unknown, cookie = session.cookie) =>
+    new Request(new URL(`/api/colecao/itens${path}`, process.env.BETTER_AUTH_URL), {
+      method,
+      headers: { cookie, "content-type": "application/json" },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+  const answer = async (response: Response) => [response.status, await response.json()];
+  const context = (id: string) => ({ params: Promise.resolve({ id }) });
+  const post = async (body: unknown) => answer(await POST(request("POST", "", body)));
+  const patch = async (id: string, body: unknown) =>
+    answer(await PATCH(request("PATCH", `/${id}`, body), context(id)));
+  const remove = async (id: string, query = "") =>
+    answer(await DELETE(request("DELETE", `/${id}${query}`), context(id)));
+  const item = () => ({ cardId, quantity: 2, finish: "nonfoil", language: "en" });
+
+  it("adicionam, editam e removem", async () => {
+    const [status, { id }] = await post(item());
+    expect(status).toBe(201);
+
+    expect(await patch(id, { quantity: 5 })).toEqual([
+      200,
+      { id, merged: false, overAllocated: [] },
+    ]);
+    expect(await itemsOf(session.userId)).toMatchObject([{ quantity: 5, condition: "NM" }]);
+
+    await newDeck(session.userId, "Elfos", { [id]: 1 });
+    expect(await remove(id)).toEqual([409, { code: "HAS_ALLOCATIONS", decks: ["Elfos"] }]);
+    expect(await remove(id, "?confirmado=1")).toEqual([200, { removed: true }]);
+    expect(await remove(id, "?confirmado=1")).toEqual([404, { code: "ITEM_NOT_FOUND" }]);
+  });
+
+  it("recusam dados inválidos sem mudar nada", async () => {
+    const invalid = [
+      { quantity: 0 },
+      { quantity: -1 },
+      { quantity: 1.5 },
+      { quantity: 10_000 },
+      { quantity: "2" },
+      { finish: "brilhante" },
+      { condition: "nova" },
+      { language: "" },
+      { cardId: "x" },
+      { locationId: "x" },
+    ];
+    for (const changes of invalid) {
+      expect(await post({ ...item(), ...changes })).toEqual([400, { code: "INVALID_INPUT" }]);
+    }
+    expect(await post("{")).toEqual([400, { code: "INVALID_INPUT" }]);
+    expect(await itemsOf(session.userId)).toEqual([]);
+
+    const [, { id }] = await post({ ...item(), condition: "HP" });
+    for (const changes of invalid) {
+      expect(await patch(id, changes)).toEqual([400, { code: "INVALID_INPUT" }]);
+    }
+    expect(await patch(id, {})).toMatchObject([200, { id }]);
+    expect(await itemsOf(session.userId)).toMatchObject([{ quantity: 2, condition: "HP" }]);
+    expect(await patch("x", { quantity: 1 })).toEqual([404, { code: "ITEM_NOT_FOUND" }]);
+  });
+
+  it("não aceitam um dono enviado pelo cliente", async () => {
+    await post({ ...item(), userId });
+
+    expect(await itemsOf(userId)).toEqual([]);
+    expect(await itemsOf(session.userId)).toHaveLength(1);
+  });
+
+  it("exigem sessão", async () => {
+    const id = nobody;
+    const responses = [
+      await POST(request("POST", "", item(), "")),
+      await PATCH(request("PATCH", `/${id}`, {}, ""), context(id)),
+      await DELETE(request("DELETE", `/${id}`, undefined, ""), context(id)),
+    ];
+
+    expect(responses.map(({ status }) => status)).toEqual([401, 401, 401]);
   });
 });
