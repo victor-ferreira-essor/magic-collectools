@@ -45,7 +45,7 @@ rules:
   tasks:
     - Cada tarefa diz como verificar o resultado, e cada CA da change tem uma tarefa que o comprova.
     - O aceite do scan usa cartas reais no app instalado no Android.
-    - Formato de plano executável: cada tarefa nomeia os arquivos e o teste que falha primeiro.
+    - "Formato de plano executável: cada tarefa nomeia os arquivos e o teste que falha primeiro."
 
 operations:
   apply:
