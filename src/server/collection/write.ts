@@ -20,7 +20,8 @@ export function writeCollection<T>(userId: string, run: (db: Transaction) => Pro
 
 /**
  * Junta itens que ficaram idênticos: soma quantidades e alocações no que fica e apaga o outro.
- * `pairs` é uma consulta com as colunas `from` e `to`.
+ * `pairs` é uma consulta com as colunas `from` e `to`, em que cada item aparece em um só par: dois
+ * `from` para o mesmo `to` perderiam cópias.
  */
 export async function mergeItems(db: Transaction, pairs: Prisma.Sql) {
   await db.$executeRaw`

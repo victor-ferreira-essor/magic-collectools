@@ -228,8 +228,11 @@ CA-COL-01 e CA-COL-02 são comprovados com decks criados pelo teste, porque aind
   `decks-allocation` pode alterá-lo por migration.
 - **[375 cartas em português e 165 em inglês ficam sem imagem alguma]** → Aviso com nome e edição; a imagem
   aparece quando o Scryfall a publicar.
-- **[Uma impressão que só existe em outro idioma pode ganhar versão em inglês depois]** → Caso raro; novas
-  cópias formariam um item separado, que a pessoa pode juntar editando.
+- **[A impressão de base pode mudar: o Scryfall troca o registro ou publica a versão em inglês depois]** →
+  Ao adicionar ou editar uma carta, os itens da conta que ficaram no registro antigo passam para o atual e se
+  juntam aos idênticos. Até lá, continuam aparecendo com os dados que tinham.
+- **[Gravações da mesma conta esperam em fila, e cada uma ocupa uma conexão]** → Não pesa no uso normal. A
+  importação deve gravar em lote, em uma só transação, e não carta por carta.
 - **[As regras de uso do Scryfall não foram lidas]** → O site de documentação recusa leitura automática.
   Uma pessoa precisa conferi-las no navegador antes de publicar o app, sobretudo atribuição e uso de imagens.
 

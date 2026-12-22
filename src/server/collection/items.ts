@@ -4,12 +4,12 @@ import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
 
-import { Prisma, type Card } from "@/generated/prisma/client";
+import { Prisma, type Card, type CollectionItem } from "@/generated/prisma/client";
 import { pickImages } from "@/lib/card-image";
 import { CONDITIONS, FINISHES, LANGUAGES } from "@/lib/cards";
 import type { OfflineCard } from "@/lib/offline/snapshot";
 
-import { findPrinting } from "../cards/search";
+import { findPrinting, type Printing } from "../cards/search";
 import { getDb } from "../db";
 import { CollectionError } from "./errors";
 import { mergeItems, writeCollection, type Transaction } from "./write";
@@ -62,6 +62,7 @@ export async function listItems(userId: string): Promise<OfflineCard[]> {
     return {
       id: item.id,
       scryfallId: (own ?? card).id,
+      oracleId: card.oracleId,
       name: card.name,
       printedName: (own ?? card).printedName,
       setCode: card.setCode,
@@ -84,15 +85,18 @@ export async function addItem(userId: string, input: ItemInput) {
   const { quantity, finish, language, condition = "NM", locationId = null } = input;
 
   return writeCollection(userId, async (db) => {
-    const cardId = await checkPrinting(db, input);
+    const printing = await getPrinting(db, input.cardId);
+    checkFinish(printing, finish);
+    checkLanguage(printing, language);
     await checkLocation(db, userId, locationId);
+    await moveToBase(db, userId, printing);
     const [item] = await db.$queryRaw<{ id: string; quantity: number }[]>`
       INSERT INTO "collection_item" (
         "id", "userId", "cardId", "quantity", "finish", "condition", "language", "locationId",
         "updatedAt"
       )
       VALUES (
-        ${randomUUID()}::uuid, ${userId}, ${cardId}::uuid, ${quantity}, ${finish}, ${condition},
+        ${randomUUID()}::uuid, ${userId}, ${printing.cardId}::uuid, ${quantity}, ${finish}, ${condition},
         ${language}, ${locationId}::uuid, now()
       )
       ON CONFLICT ("userId", "cardId", "finish", "condition", "language", "locationId")
@@ -112,7 +116,7 @@ export async function addItem(userId: string, input: ItemInput) {
 export async function updateItem(userId: string, id: string, changes: Partial<ItemInput>) {
   return writeCollection(userId, async (db) => {
     const current = await findItem(db, userId, id);
-    const next = {
+    const { quantity, ...identity } = {
       cardId: changes.cardId ?? current.cardId,
       quantity: changes.quantity ?? current.quantity,
       finish: changes.finish ?? current.finish,
@@ -120,32 +124,28 @@ export async function updateItem(userId: string, id: string, changes: Partial<It
       language: changes.language ?? current.language,
       locationId: changes.locationId === undefined ? current.locationId : changes.locationId,
     };
+
     // Só confere o que mudou: o Scryfall pode ter corrigido a impressão depois do cadastro.
-    if (
-      next.cardId !== current.cardId ||
-      next.finish !== current.finish ||
-      next.language !== current.language
-    ) {
-      next.cardId = await checkPrinting(db, next);
+    const printing = await getPrinting(db, identity.cardId);
+    const samePrinting =
+      printing.setCode === current.card.setCode &&
+      printing.collectorNumber === current.card.collectorNumber;
+    if (!samePrinting || identity.finish !== current.finish) {
+      checkFinish(printing, identity.finish);
     }
-    if (next.locationId !== current.locationId) await checkLocation(db, userId, next.locationId);
-
-    const { quantity, ...identity } = next;
-    const twin = await db.collectionItem.findFirst({
-      where: { userId, ...identity, id: { not: id } },
-      select: { id: true },
-    });
-    if (twin) {
-      await db.collectionItem.update({ where: { id }, data: { quantity } });
-      await mergeItems(db, Prisma.sql`SELECT ${id}::uuid AS "from", ${twin.id}::uuid AS "to"`);
-    } else {
-      await db.collectionItem.update({ where: { id }, data: next });
+    if (!samePrinting || identity.language !== current.language) {
+      checkLanguage(printing, identity.language);
+    }
+    if (identity.locationId !== current.locationId) {
+      await checkLocation(db, userId, identity.locationId);
     }
 
-    const keptId = twin?.id ?? id;
+    await moveToBase(db, userId, printing, id);
+    await db.collectionItem.update({ where: { id }, data: { quantity } });
+    const keptId = await moveOrMerge(db, userId, id, { ...identity, cardId: printing.cardId });
     return {
       id: keptId,
-      merged: Boolean(twin),
+      merged: keptId !== id,
       overAllocated: await findOverAllocated(db, keptId),
     };
   });
@@ -169,7 +169,10 @@ export async function removeItem(
 }
 
 async function findItem(db: Transaction, userId: string, id: string) {
-  const item = await db.collectionItem.findFirst({ where: { id, userId } });
+  const item = await db.collectionItem.findFirst({
+    where: { id, userId },
+    include: { card: true },
+  });
   if (!item) throw new CollectionError("ITEM_NOT_FOUND");
   return item;
 }
@@ -192,20 +195,58 @@ async function findOverAllocated(db: Transaction, itemId: string) {
   }));
 }
 
-/** Confere acabamento e idioma e devolve o id da impressão de base. */
-async function checkPrinting(
-  db: Transaction,
-  item: { cardId: string; finish: string; language: string },
-) {
-  const printing = await findPrinting(item.cardId, db);
+async function getPrinting(db: Transaction, cardId: string) {
+  const printing = await findPrinting(cardId, db);
   if (!printing) throw new CollectionError("CARD_NOT_FOUND");
-  if (!printing.finishes.includes(item.finish)) throw new CollectionError("FINISH_UNAVAILABLE");
-  // Os idiomas da lista valem mesmo sem a carta no Scryfall, que demora a receber as traduzidas.
+  return printing;
+}
+
+function checkFinish(printing: Printing, finish: string) {
+  if (!printing.finishes.includes(finish)) throw new CollectionError("FINISH_UNAVAILABLE");
+}
+
+/** Os idiomas da lista valem mesmo sem a carta no Scryfall, que demora a receber as traduzidas. */
+function checkLanguage(printing: Printing, language: string) {
   const known: readonly string[] = LANGUAGES;
-  if (!known.includes(item.language) && !printing.languages.includes(item.language)) {
+  if (!known.includes(language) && !printing.languages.includes(language)) {
     throw new CollectionError("LANGUAGE_UNAVAILABLE");
   }
-  return printing.cardId;
+}
+
+/**
+ * A impressão de base muda se o Scryfall trocar o registro da carta ou publicar a versão em inglês
+ * depois. Leva para a atual os itens da conta que ficaram na antiga, senão eles não se juntariam às
+ * cópias novas. `exceptId` é o item em edição, que `updateItem` trata.
+ */
+async function moveToBase(db: Transaction, userId: string, printing: Printing, exceptId?: string) {
+  const { cardId, setCode, collectorNumber } = printing;
+  const outdated = await db.collectionItem.findMany({
+    where: {
+      userId,
+      cardId: { not: cardId },
+      card: { setCode, collectorNumber },
+      id: { not: exceptId },
+    },
+  });
+  for (const { id, finish, condition, language, locationId } of outdated) {
+    await moveOrMerge(db, userId, id, { cardId, finish, condition, language, locationId });
+  }
+}
+
+type Identity = Pick<CollectionItem, "cardId" | "finish" | "condition" | "language" | "locationId">;
+
+/** Muda os atributos do item ou, se já houver um idêntico, junta os dois e devolve o id dele. */
+async function moveOrMerge(db: Transaction, userId: string, id: string, identity: Identity) {
+  const twin = await db.collectionItem.findFirst({
+    where: { userId, ...identity, id: { not: id } },
+    select: { id: true },
+  });
+  if (!twin) {
+    await db.collectionItem.update({ where: { id }, data: identity });
+    return id;
+  }
+  await mergeItems(db, Prisma.sql`SELECT ${id}::uuid AS "from", ${twin.id}::uuid AS "to"`);
+  return twin.id;
 }
 
 async function checkLocation(db: Transaction, userId: string, locationId: string | null) {

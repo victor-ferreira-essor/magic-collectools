@@ -34,6 +34,7 @@ async function useSampleCards(context: BrowserContext, imageUrl: (name: string) 
   const card = (id: string, name: string, quantity: number) => ({
     id,
     scryfallId: id,
+    oracleId: id,
     name,
     printedName: null,
     setCode: "exe",

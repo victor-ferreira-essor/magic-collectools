@@ -10,6 +10,8 @@ export type OfflineCard = {
   id: string;
   /** Carta no idioma da cópia ou, se o Scryfall não a tiver, a impressão de base. */
   scryfallId: string;
+  /** O mesmo em todas as edições da carta; serve para listá-las. */
+  oracleId: string;
   /** Em inglês. */
   name: string;
   printedName: string | null;

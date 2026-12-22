@@ -54,6 +54,18 @@ describe("locais de guarda", () => {
     expect(await names(userId)).toEqual(["Caixa", "Pasta azul"]);
   });
 
+  it("ignora caracteres invisíveis e distingue nomes feitos só de símbolos", async () => {
+    await createLocation(userId, "Pasta");
+    await expect(createLocation(userId, "Pasta\u200b")).rejects.toMatchObject({
+      code: "LOCATION_EXISTS",
+    });
+
+    await createLocation(userId, "^");
+    await createLocation(userId, "´");
+    await createLocation(userId, "👨‍👩‍👧");
+    expect(await names(userId)).toEqual(expect.arrayContaining(["Pasta", "^", "´", "👨‍👩‍👧"]));
+  });
+
   it("duas contas podem ter locais de mesmo nome, e uma não alcança o da outra", async () => {
     const other = await newUser();
     const theirs = await createLocation(other, "Pasta");
@@ -84,6 +96,15 @@ describe("locais de guarda", () => {
     const loose = await add({ quantity: 2 });
     const twin = await add({ quantity: 3, locationId });
     const alone = await add({ quantity: 1, locationId, finish: "foil" });
+    // Iguais ao item do local, menos na conta ou no idioma: não podem entrar na soma.
+    const other = await newUser();
+    const theirs = await addItem(other, {
+      cardId,
+      quantity: 9,
+      finish: "nonfoil",
+      language: "en",
+    });
+    const portuguese = await add({ quantity: 8, language: "pt" });
     const deck = await newDeck(userId, "Elfos", { [loose.id]: 1, [twin.id]: 2, [alone.id]: 1 });
 
     await removeLocation(userId, locationId);
@@ -94,11 +115,16 @@ describe("locais de guarda", () => {
       orderBy: { quantity: "desc" },
       include: { allocations: true },
     });
+    expect(await getDb().collectionItem.findMany({ where: { userId: other } })).toMatchObject([
+      { id: theirs.id, quantity: 9 },
+    ]);
     expect(items).toMatchObject([
+      { id: portuguese.id, quantity: 8 },
       { id: loose.id, quantity: 5, locationId: null },
       { id: alone.id, quantity: 1, locationId: null },
     ]);
     expect(items.map(({ allocations }) => allocations)).toEqual([
+      [],
       [{ deckId: deck.id, itemId: loose.id, quantity: 3 }],
       [{ deckId: deck.id, itemId: alone.id, quantity: 1 }],
     ]);
@@ -167,7 +193,7 @@ describe("rotas de locais", () => {
   });
 
   it("recusam nome vazio, longo demais ou que não é texto", async () => {
-    for (const name of ["", "   ", "\0", "a".repeat(61), 5, undefined]) {
+    for (const name of ["", "   ", "\0", "\u200b", "a".repeat(61), 5, undefined]) {
       expect(await answer(await POST(request("POST", { name })))).toEqual([
         400,
         { code: "INVALID_INPUT" },

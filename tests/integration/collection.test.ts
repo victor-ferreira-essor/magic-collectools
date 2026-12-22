@@ -265,6 +265,34 @@ describe("editar itens", () => {
     );
   });
 
+  it("ao juntar, não toca em itens iguais de outra conta nem de outro idioma", async () => {
+    const other = await newUser();
+    const theirs = await addItem(other, {
+      cardId,
+      quantity: 7,
+      finish: "nonfoil",
+      language: "en",
+    });
+    const portuguese = await add({ quantity: 5, language: "pt" });
+    const { id } = await add({ condition: "SP" });
+
+    expect(await updateItem(userId, id, { condition: "NM" })).toMatchObject({ id, merged: false });
+    expect(await itemsOf(other)).toMatchObject([{ id: theirs.id, quantity: 7 }]);
+    expect(await itemsOf(userId)).toMatchObject([
+      { id: portuguese.id, quantity: 5 },
+      { id, quantity: 1 },
+    ]);
+  });
+
+  it("muda o idioma mesmo que a impressão tenha perdido o acabamento do item", async () => {
+    const { id } = await add({ finish: "foil" });
+    await getDb().card.update({ where: { id: cardId }, data: { finishes: ["nonfoil"] } });
+
+    await updateItem(userId, id, { cardId, language: "pt" });
+
+    expect(await itemsOf(userId)).toMatchObject([{ finish: "foil", language: "pt" }]);
+  });
+
   it("aguenta edições simultâneas que igualam os mesmos itens", async () => {
     const [first, second, third] = [
       await add(),
@@ -296,6 +324,75 @@ describe("editar itens", () => {
       code: "LOCATION_NOT_FOUND",
     });
     expect(await itemsOf(userId)).toMatchObject([{ quantity: 1, locationId: null }]);
+  });
+});
+
+describe("quando a impressão de base muda no Scryfall", () => {
+  const add = (cardId: string, changes: object = {}) =>
+    addItem(userId, { cardId, quantity: 1, finish: "nonfoil", language: "en", ...changes });
+  const replace = async (id: string) => {
+    await getDb().card.update({ where: { id }, data: { replaced: true } });
+    return newCard();
+  };
+
+  it("adicionar soma às cópias que já existiam, sem perder nenhuma", async () => {
+    const first = await newCard();
+    await add(first.id, { quantity: 2 });
+    const foil = await add(first.id, { finish: "foil" });
+    const second = await replace(first.id);
+    // Item gravado antes de a base mudar de novo: dois registros antigos para a mesma impressão.
+    await getDb().collectionItem.create({
+      data: {
+        userId,
+        cardId: second.id,
+        quantity: 3,
+        finish: "nonfoil",
+        condition: "NM",
+        language: "en",
+      },
+    });
+    const third = await replace(second.id);
+
+    await add(third.id, { quantity: 4 });
+
+    const items = await itemsOf(userId);
+    expect(items.map((item) => [item.cardId, item.finish, item.quantity]).sort()).toEqual([
+      [third.id, "foil", 1],
+      [third.id, "nonfoil", 9],
+    ]);
+    expect(items.map(({ id }) => id)).toContain(foil.id);
+  });
+
+  it("editar junta as cópias que ficaram idênticas", async () => {
+    const first = await newCard();
+    const old = await add(first.id);
+    const second = await replace(first.id);
+    const recent = await getDb().collectionItem.create({
+      data: {
+        userId,
+        cardId: second.id,
+        quantity: 2,
+        finish: "nonfoil",
+        condition: "SP",
+        language: "en",
+      },
+    });
+
+    expect(await updateItem(userId, old.id, { condition: "SP" })).toMatchObject({
+      id: recent.id,
+      merged: true,
+    });
+    expect(await itemsOf(userId)).toMatchObject([{ id: recent.id, quantity: 3 }]);
+  });
+
+  it("passa a usar a carta em inglês quando ela surge depois", async () => {
+    const japanese = await newCard({ lang: "ja" });
+    await add(japanese.id, { language: "ja" });
+    const english = await newCard();
+
+    await add(japanese.id, { language: "ja" });
+
+    expect(await itemsOf(userId)).toMatchObject([{ cardId: english.id, quantity: 2 }]);
   });
 });
 
@@ -442,6 +539,7 @@ describe("coleção completa", () => {
       {
         id,
         scryfallId: portuguese.id,
+        oracleId: english.oracleId,
         name: "Lightning Bolt",
         printedName: "Raio",
         setCode: "2x2",

@@ -88,7 +88,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Verificar: `npm run test:integration` passa.
 - [x] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
   - Arquivos: criar `src/lib/card-image.ts` e seu teste; alterar `src/server/collection/items.ts`, `src/app/api/colecao/route.ts`, `src/lib/offline/snapshot.ts`, `src/lib/offline/store.test.ts`, `tests/e2e/offline.spec.ts` e `tests/integration/collection.test.ts`.
-  - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
+  - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; oracleId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
   - Teste que falha primeiro: cópia em português sem imagem própria traz nome em português e imagem em inglês; idioma que não existe no Scryfall usa a impressão de base; sem nenhuma imagem, `null`; a resposta só tem itens da conta da sessão; nenhuma chave da resposta fala em preço (CA-COL-03).
   - Verificar: `npm test`, `npm run test:integration` e `npm run test:e2e` passam, e com 642 itens a resposta leva até 300 ms no servidor, com o tempo registrado no PR.
 
@@ -112,6 +112,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Verificar: `npm run test:e2e` passa, em desktop e celular.
 - [ ] 4.4 **Detalhe, edição e remoção (REQ-COL-04, 05, 06, 07 e 10) [P4].**
   - Arquivos: criar `src/components/collection/item-detail.tsx`; alterar `collection-browser.tsx`, `tests/e2e/collection.spec.ts` e `src/messages/pt-BR.json`.
+  - A edição envia só os campos alterados: a soma pode passar de 9999, que é o limite por envio.
   - A imagem usa `largeImage()` e volta à `normal`, já guardada no aparelho, se não carregar.
   - Teste que falha primeiro: carta alocada mostra o deck como local e, sem alocação, a pasta ou caixa (**CA-COL-02**); reduzir abaixo do alocado salva e avisa o deck (**CA-COL-01**); de 1 para 0 pergunta, e cancelar mantém 1; remover item alocado cita os decks antes de confirmar; edição que junta itens avisa; carta de duas faces mostra o verso; item removido em outra aba gera aviso e atualiza a lista.
   - Verificar: `npm run test:e2e` passa, com CA-COL-01 e CA-COL-02 citados nos nomes dos testes.

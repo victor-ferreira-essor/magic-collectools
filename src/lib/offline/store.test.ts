@@ -8,6 +8,7 @@ import { claimDevice, clearDevice, readSnapshot, saveSnapshot } from "./store";
 const card = (id: string, name = `Carta ${id}`): OfflineCard => ({
   id,
   scryfallId: id,
+  oracleId: id,
   name,
   printedName: null,
   setCode: "exe",
