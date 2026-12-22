@@ -37,7 +37,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
 
 ## 2. PR 2: base de cartas
 
-- [ ] 2.1 **Ler uma carta do Scryfall [P10].**
+- [x] 2.1 **Ler uma carta do Scryfall [P10].**
   - Arquivos: criar `src/lib/cards.ts`, `src/server/cards/scryfall.ts` e `src/server/cards/scryfall.test.ts`.
   - Interface: `FINISHES = ["nonfoil", "foil", "etched"]`, `CONDITIONS = ["M", "NM", "SP", "MP", "HP", "D"]` e `LANGUAGES` (`pt`, `en`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `ru`, `zhs`, `zht`), com os tipos `Finish`, `Condition` e `Language`; `parseCard(line: string): CardRow | null`, com os campos de `Card` do design; `CardFace = { name; manaCost?; typeLine?; text?; power?; toughness?; loyalty?; defense? }`, em `src/lib/cards.ts`.
   - Teste que falha primeiro: carta comum em português guarda nome em inglês e impresso; carta de duas faces guarda `A // B` e as duas imagens; imagem `missing` ou `placeholder` vira `null`; número `123★` é mantido; carta que não é de papel devolve `null`; o texto de busca fica sem acento e em minúsculas; `faces` tem uma entrada em carta comum e duas em carta de duas faces, cada uma com seu custo e texto; em português traz o texto impresso e, se ele faltar, não traz `text`; em outros idiomas, `faces` é `null`; poder `*` é mantido como texto.
