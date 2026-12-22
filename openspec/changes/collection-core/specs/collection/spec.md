@@ -1,23 +1,34 @@
 # Delta: collection (change collection-core)
 
-## ADDED Requirements
+> Só o que muda. REQ-COL-03, 05, 07 e 08 são entregues como já estão na spec permanente.
+
+## MODIFIED Requirements
 
 ### Requirement: Registrar carta com todos os atributos [MVP]
 
-O sistema SHALL permitir adicionar uma carta informando quantidade, edição, foil, condição,
-idioma e onde ela está guardada. (REQ-COL-01 · HU-COL-01 · RN-COL-01)
+O sistema SHALL permitir adicionar uma carta informando quantidade, edição,
+acabamento, condição, idioma e onde ela está guardada. WHEN o usuário adiciona a carta, THEN o
+item registra: carta (impressão), quantidade, acabamento (normal, foil ou foil etched), condição,
+idioma e local de guarda.
+
+- **ID:** REQ-COL-01
+- **Rastreabilidade:** HU-COL-01 · RN-COL-01
 
 #### Scenario: Adicionar carta completa
 
 - **Dado** um usuário na tela de adição
-- **Quando** ele informa quantidade, edição, foil, condição, idioma e local de guarda
+- **Quando** ele informa quantidade, edição, acabamento, condição, idioma e local de guarda
 - **Então** o item é criado com todos esses atributos registrados
 
 ### Requirement: Condição padrão Near Mint; itens distintos por atributo [MVP]
 
-O sistema SHALL usar Near Mint como condição padrão; a mesma impressão em foil, condição,
-idioma ou local diferentes existe em itens distintos, e itens idênticos têm quantidades
-somadas. (REQ-COL-02 · RN-COL-02)
+O sistema SHALL usar Near Mint como condição padrão ao adicionar um item e oferecer as
+condições M, NM, SP, MP, HP e D. O acabamento SHALL se limitar aos que a impressão tem. WHEN a mesma impressão diferir em acabamento, condição, idioma ou local
+de guarda, THEN ela existe em itens distintos; WHEN os itens forem idênticos em todos os
+atributos, THEN suas quantidades são somadas.
+
+- **ID:** REQ-COL-02
+- **Rastreabilidade:** RN-COL-02
 
 #### Scenario: Mesma impressão, atributos diferentes
 
@@ -25,22 +36,22 @@ somadas. (REQ-COL-02 · RN-COL-02)
 - **Quando** o usuário adiciona a mesma impressão como foil
 - **Então** um item distinto é criado, sem somar quantidades
 
-### Requirement: Preço pago não é guardado [MVP]
+#### Scenario: Item idêntico soma quantidades
 
-O sistema SHALL NOT ter campo de preço de compra em nenhum item, tela, importação ou
-exportação. (REQ-COL-03 · RN-COL-03 · CA-COL-03)
-
-#### Scenario: Nenhum preço pago em lugar nenhum
-
-- **Dada** a coleção com itens registrados
-- **Quando** o usuário abre qualquer tela, relatório ou exportação
-- **Então** nenhum campo ou valor de preço pago aparece
+- **Dado** um item com 2 cópias
+- **Quando** o usuário adiciona 1 cópia idêntica em todos os atributos
+- **Então** o mesmo item passa a ter 3 cópias
 
 ### Requirement: Quantidade nunca negativa; redução abaixo do alocado avisa sem bloquear [MVP]
 
-O sistema SHALL manter a quantidade sempre maior ou igual a zero; ao reduzir abaixo do total
-alocado a decks, avisa quais decks serão afetados, mas salva a alteração mesmo assim.
-(REQ-COL-04 · RN-COL-04 · CA-COL-01)
+O sistema SHALL manter a quantidade de um item sempre maior ou igual a zero.
+WHEN o usuário reduz a quantidade para abaixo do total já alocado a decks, THEN o sistema
+avisa informando quais decks serão afetados, mas salva a alteração mesmo assim. WHEN a
+quantidade chegaria a zero, THEN o sistema pergunta se o usuário quer remover o item; sem a
+confirmação, a quantidade não muda.
+
+- **ID:** REQ-COL-04
+- **Rastreabilidade:** RN-COL-04 · CA-COL-01
 
 #### Scenario: Reduzir quantidade abaixo do alocado
 
@@ -48,22 +59,22 @@ alocado a decks, avisa quais decks serão afetados, mas salva a alteração mesm
 - **Quando** o usuário reduz a quantidade para 1
 - **Então** o sistema avisa quais decks ficam com alocação acima do possuído e, mesmo assim, salva a alteração
 
-### Requirement: Remover item com alocações exige confirmação e remove as alocações [MVP]
+#### Scenario: Quantidade chega a zero
 
-O sistema SHALL exigir confirmação para remover um item com alocações; confirmada a remoção,
-as alocações correspondentes são removidas. (REQ-COL-05 · RN-COL-05)
-
-#### Scenario: Remover item alocado
-
-- **Dado** um item alocado a um deck
-- **Quando** o usuário confirma a remoção do item
-- **Então** as alocações correspondentes são removidas junto com o item
+- **Dado** um item com 1 cópia
+- **Quando** o usuário reduz a quantidade em 1
+- **Então** o sistema pergunta se deve remover o item e só o remove com a confirmação
 
 ### Requirement: Local de guarda do usuário; deck tem prioridade de exibição [MVP]
 
-O sistema SHALL registrar o local de guarda como texto/classificação do próprio usuário;
-quando a cópia está alocada a um deck, o deck é o local exibido com prioridade.
-(REQ-COL-06 · HU-COL-04 · RN-COL-06 · CA-COL-02)
+O sistema SHALL registrar o local de guarda a partir de uma lista de locais do próprio
+usuário (ex.: pasta, caixa), que ele pode criar, renomear e excluir; um item pode ficar sem
+local. WHEN um local é renomeado, THEN todos os seus itens mostram o novo nome. WHEN um local é
+excluído, THEN seus itens continuam na coleção, sem local. WHEN a cópia está alocada a um deck,
+THEN o deck é o local exibido com prioridade no detalhe da carta.
+
+- **ID:** REQ-COL-06
+- **Rastreabilidade:** HU-COL-04 · RN-COL-06 · CA-COL-02
 
 #### Scenario: Carta alocada mostra o deck como local
 
@@ -71,25 +82,53 @@ quando a cópia está alocada a um deck, o deck é o local exibido com prioridad
 - **Quando** o usuário abre seu detalhe
 - **Então** vê o nome desse deck como seu local
 
-### Requirement: Imagem oficial em alta qualidade, com fallback de idioma [MVP]
+#### Scenario: Carta sem alocação mostra pasta/caixa
 
-O sistema SHALL exibir toda carta com a imagem oficial em alta qualidade (Scryfall, ou
-Moxfield como alternativa), referenciada pelo `scryfall_id`; sem imagem no idioma da cópia,
-exibe a imagem em inglês da mesma impressão. (REQ-COL-07 · RN-COL-07)
+- **Dada** a mesma carta sem alocação
+- **Quando** o usuário abre seu detalhe
+- **Então** vê a pasta/caixa registrada
 
-#### Scenario: Imagem em português indisponível
+#### Scenario: Excluir local preserva as cartas
 
-- **Dada** uma cópia em português sem imagem nesse idioma
-- **Quando** o usuário abre o detalhe da carta
-- **Então** vê a imagem em inglês da mesma impressão, com nome e dados em português
+- **Dado** um local com itens
+- **Quando** o usuário confirma a exclusão do local
+- **Então** os itens continuam na coleção, sem local
 
-### Requirement: Coleção privada por padrão [MVP]
+## ADDED Requirements
 
-O sistema SHALL manter a coleção privada por padrão; sem amizade aceita e liberação explícita,
-outro usuário não vê nada. (REQ-COL-08 · RN-COL-08)
+### Requirement: Ver, filtrar e ordenar a coleção [MVP]
 
-#### Scenario: Coleção não liberada
+O sistema SHALL exibir a coleção em tabela ou lista e em grade de imagens, com um botão para
+alternar, no PC e no celular. WHEN o usuário filtra por nome, edição, acabamento, condição,
+idioma ou local, THEN vê apenas os itens que atendem a todos os filtros. WHEN escolhe uma ordem,
+THEN os itens seguem nome, edição, quantidade ou data de inclusão.
 
-- **Dada** uma coleção sem liberação explícita
-- **Quando** outro usuário tenta acessá-la
-- **Então** ele não vê nenhuma carta da coleção
+- **ID:** REQ-COL-09
+- **Rastreabilidade:** HU-COL-02
+
+#### Scenario: Filtros combinados na coleção
+
+- **Dada** uma coleção com cartas em vários locais e idiomas
+- **Quando** o usuário filtra por um local e por português
+- **Então** vê apenas as cartas em português guardadas nesse local
+
+#### Scenario: Alternar entre tabela e grade
+
+- **Dada** a coleção em tabela, com um filtro aplicado
+- **Quando** o usuário escolhe a grade
+- **Então** vê as imagens dos mesmos itens, com o filtro mantido
+
+### Requirement: Editar qualquer atributo de um item [MVP]
+
+O sistema SHALL permitir editar qualquer atributo de um item da coleção. WHEN a edição deixa o
+item idêntico a outro, THEN os dois se tornam um só, com quantidades e alocações somadas, e o
+usuário é avisado.
+
+- **ID:** REQ-COL-10
+- **Rastreabilidade:** HU-COL-03 · RN-COL-02
+
+#### Scenario: Edição que iguala dois itens
+
+- **Dados** dois itens da mesma impressão que só diferem na condição, com 2 e 1 cópias
+- **Quando** o usuário muda a condição do segundo para a do primeiro
+- **Então** resta um item com 3 cópias, e o sistema avisa que os itens foram juntados

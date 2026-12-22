@@ -2,7 +2,7 @@
 
 ## 1. Importação Manabox
 
-- [ ] 1.1 Parser do CSV do Manabox (edição, foil, condição, idioma, quantidade).
+- [ ] 1.1 Parser do CSV do Manabox (edição, foil, condição, idioma, quantidade). Definir, com o CSV real, a correspondência da escala de condição do Manabox com M, NM, SP, MP, HP e D e a do acabamento *etched* (decisões P6 e P7 do design de `collection-core`).
 - [ ] 1.2 Resumo prévio: o que será criado, atualizado ou ignorado, com motivo das linhas não reconhecidas.
 - [ ] 1.3 Importar o CSV real com 642 cartas e validar edição, foil, condição e idioma (CA-IMP-01).
 - [ ] 1.4 Desfazer a importação enquanto for o lote mais recente daquele tipo.
