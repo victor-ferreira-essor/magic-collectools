@@ -58,6 +58,17 @@ Se a sua ferramenta tiver a skill da etapa, use-a. A instalação padrão não t
 
 **Com outra ferramenta de planejamento,** o plano dela é rascunho: requisitos, decisões e tarefas precisam terminar na change.
 
+## Superpowers junto ao OpenSpec
+
+Quem usa o Superpowers (Claude Code, Copilot CLI e afins) segue esta divisão: o OpenSpec é a fonte da verdade e o Superpowers é a camada de execução. As instruções deste arquivo têm precedência sobre as skills, então é aqui que os caminhos padrão delas são redirecionados. **Nunca crie artefatos em `docs/superpowers/`** nem plano paralelo fora da change.
+
+- **`brainstorming`:** o design aprovado vai para `openspec/changes/<change>/design.md`, com a aprovação e a data no topo, como manda o fluxo acima. Se a conversa mudar escopo ou comportamento, atualize `proposal.md` e os deltas em `specs/` antes de pedir aprovação. Não pergunte o que `openspec/specs/` ou `openspec/config.yaml` já respondem. Para decidir se uma ideia vira change, use `openspec-explore`; não faça duas conversas de design para a mesma change.
+- **`writing-plans`:** o plano é o `tasks.md` da change. Cada tarefa nomeia os arquivos, o teste que falha primeiro e como verificar o resultado. Sem arquivo de plano separado.
+- **Implementação (`subagent-driven-development`, `executing-plans`, `test-driven-development`):** só pela etapa `openspec-apply-change`, só em change aprovada e só nas tarefas dela, marcando cada checkbox depois da verificação. TDD vale dentro de cada tarefa: teste falhando, código mínimo, teste passando.
+- **`systematic-debugging`:** livre para diagnosticar. Se a correção mudar comportamento especificado, pare e proponha a mudança na spec antes do código, como manda a regra 3. Correção trivial dispensa change, como manda a regra 1.
+- **Fechamento (`requesting-code-review`, `verification-before-completion`, `finishing-a-development-branch`):** revisão e verificação antes do PR; arquivamento só depois do merge, pela etapa `openspec-archive-change`. Push, PR, merge e arquivamento continuam dependendo de pedido, como manda a regra 6.
+- **`using-git-worktrees`:** vale a seção "Vários agentes ao mesmo tempo" deste arquivo, inclusive banco e Mailpit compartilhados e `POSTGRES_DB` próprio por worktree.
+
 ## Regras do produto fáceis de violar
 
 - **Alocar carta em deck avisa, mas nunca bloqueia,** mesmo sem cópias suficientes.

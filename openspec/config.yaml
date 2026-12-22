@@ -23,6 +23,9 @@ context: |
   - Nunca: chat interno, registro de preço pago, alertas de preço ou fotos da câmera salvas.
   - Fora do escopo por enquanto: scan de várias cartas em uma foto.
 
+  Execução: quem usa o Superpowers segue a seção "Superpowers junto ao OpenSpec"
+  do AGENTS.md. Design e plano vivem na change, nunca em docs/superpowers/.
+
   Termos: "carta" é uma impressão do Scryfall (scryfall_id); "cópia" é o item físico da coleção;
   "alocação" liga uma quantidade de cópias a um deck e pode superar o que a pessoa possui.
 
@@ -42,6 +45,7 @@ rules:
   tasks:
     - Cada tarefa diz como verificar o resultado, e cada CA da change tem uma tarefa que o comprova.
     - O aceite do scan usa cartas reais no app instalado no Android.
+    - Formato de plano executável: cada tarefa nomeia os arquivos e o teste que falha primeiro.
 
 operations:
   apply:
@@ -49,6 +53,7 @@ operations:
       - Só implementar uma change que o dono do produto aprovou explicitamente, e só as tarefas dela.
       - Se a implementação exigir mudar uma regra de negócio, parar e propor a mudança na spec antes do código.
       - Rodar `openspec validate` e a revisão de segredos antes de dar a change por pronta.
+      - Implementar com TDD e revisão por tarefa (Superpowers); tarefa só é marcada com a verificação feita.
   archive:
     guidance:
       - Comparar os deltas com openspec/specs/. Se os requisitos já estiverem lá, com o mesmo sentido, usar `--skip-specs`; senão, incorporar os deltas.
