@@ -17,6 +17,7 @@ const envSchema = z.object({
   EMAIL_SERVER_PASSWORD: optional(z.string()),
   EMAIL_FROM: z.string().min(1),
   TRUSTED_IP_HEADER: optional(z.string()),
+  CARDS_SYNC: z.preprocess((value) => value || undefined, z.enum(["on", "off"]).default("on")),
 });
 
 export type Env = z.infer<typeof envSchema>;

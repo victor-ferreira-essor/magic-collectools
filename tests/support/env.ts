@@ -23,5 +23,6 @@ export function testEnv(suffix: string) {
     EMAIL_SERVER_PASSWORD: "",
     EMAIL_FROM: "Magic Collectools <nao-responda@example.com>",
     TRUSTED_IP_HEADER: TEST_IP_HEADER,
+    CARDS_SYNC: "off",
   };
 }

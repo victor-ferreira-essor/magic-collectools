@@ -25,6 +25,7 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, EMAIL_SERVER_USER: "" })).toEqual({
       ...valid,
       EMAIL_SERVER_PORT: 1025,
+      CARDS_SYNC: "on",
     });
   });
 
