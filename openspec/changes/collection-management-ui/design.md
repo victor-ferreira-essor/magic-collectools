@@ -1,14 +1,16 @@
 # Design: collection-management-ui
 
-> **Conceito de interface aprovado pelo dono do projeto em 22/12/2026.** A edição em lote fica restrita ao local de guarda, conforme o escopo confirmado para esta change.
+> **Status: aprovação do design inteiro pendente.** O dono do projeto aprovou o conceito de interface em 22/12/2026 e, no mesmo dia, decidiu o que o botão do scan faz antes de o scan existir (decisão 4). Ele ainda vai revisar este documento; até a aprovação ser registrada aqui, com a data, nada desta change é implementado.
+>
+> A edição em lote fica restrita ao local de guarda, conforme o escopo confirmado para esta change.
 
 ## Contexto
 
 Ver `proposal.md` para a motivação e `specs/collection/spec.md` e `specs/platform/spec.md` para os comportamentos desta change.
 
-Hoje `src/app/(app)/colecao/page.tsx` é apenas um espaço reservado e `src/app/(app)/layout.tsx` contém cabeçalho, sem navegação móvel. O `GET /api/colecao` ainda entrega uma cópia vazia. A `collection-core` planeja o CRUD, `src/lib/collection-view.ts`, os componentes `src/components/collection/collection-browser.tsx`, `collection-table.tsx`, `collection-grid.tsx`, `collection-filters.tsx` e `item-detail.tsx`, além dos testes de coleção. Esta change estende essa base e só deve ser implementada depois que os dados e componentes de que depende estiverem disponíveis; não altera a change `collection-core`.
+Hoje `src/app/(app)/colecao/page.tsx` é apenas um espaço reservado e `src/app/(app)/layout.tsx` contém cabeçalho, sem navegação móvel. A `collection-core` já entregou, no servidor, o CRUD de itens e locais e a coleção real em `GET /api/colecao`. Faltam as telas dela (tarefas 4.1 a 4.5): `src/lib/collection-view.ts`, os componentes `src/components/collection/collection-browser.tsx`, `collection-table.tsx`, `collection-grid.tsx`, `collection-filters.tsx` e `item-detail.tsx`, além dos testes de coleção. Esta change estende essa base e só deve ser implementada depois que essas telas estiverem prontas; não altera a change `collection-core`.
 
-O layout atual usa Next.js App Router, autenticação no layout e páginas protegidas com `requireUser()`. Rotas de API autenticadas usam `withUser()`. A coleção e os locais são privados e filtrados pela conta. O modelo planejado já permite itens sem local e combina itens com atributos idênticos. O scan tem change própria (`scan-continuous`), que ainda não define uma URL de entrada.
+O layout atual usa Next.js App Router, autenticação no layout e páginas protegidas com `requireUser()`. Rotas de API autenticadas usam `withUser()`. A coleção e os locais são privados e filtrados pela conta. O modelo já permite itens sem local e junta itens com atributos idênticos. O scan tem change própria (`scan-continuous`), que ainda não define uma URL de entrada.
 
 ## Objetivos e não objetivos
 
@@ -53,7 +55,11 @@ O layout atual usa Next.js App Router, autenticação no layout e páginas prote
 
 **Escolha:** controles de seleção adicionam ou removem itens da seleção; uma barra de ações permite escolher um local de destino comum, inclusive “Sem local”, pois a coleção já permite itens sem local. A ação não oferece campos para os demais atributos nem remoção.
 
-A gravação deve ser uma operação de lote no servidor, por exemplo `PATCH /api/colecao/itens/lote`, que recebe os IDs selecionados e apenas o novo `locationId`. Usará `withUser()`, validará todos os IDs contra o usuário da sessão e fará a alteração em transação, sem atualizar itens de outra conta. Se itens ficarem idênticos após a mudança de local, aplica-se a regra já existente de junção, preservando quantidades e alocações; a interface atualiza a lista e informa a junção. Nenhuma migration é necessária.
+A gravação deve ser uma operação de lote no servidor, por exemplo `PATCH /api/colecao/itens/lote`, que recebe os IDs selecionados e apenas o novo `locationId`. Usará `withUser()`, validará todos os IDs contra o usuário da sessão e fará a alteração em transação, sem atualizar itens de outra conta. Se itens ficarem idênticos após a mudança de local, aplica-se a regra já existente de junção (REQ-COL-10), somando quantidades e alocações; a interface atualiza a lista e informa a junção. Nenhuma migration é necessária.
+
+A gravação passa por `writeCollection()`, como as demais da coleção. A função `mergeItems()` aceita um só item de origem para cada destino. Um lote pode levar ao mesmo local vários itens iguais, vindos de locais diferentes; nesse caso, é preciso juntar um par por vez ou somar as origens antes, senão cópias se perdem.
+
+Sem internet, a seleção e a edição em lote ficam indisponíveis ou sinalizadas com "Requer conexão", como as outras edições (REQ-PLA-04).
 
 **Alternativas consideradas:**
 
@@ -64,6 +70,8 @@ A gravação deve ser uma operação de lote no servidor, por exemplo `PATCH /ap
 
 **Escolha:** adicionar ao layout autenticado uma barra fixa inferior apenas em larguras de celular; o acesso ao scan ocupa o centro e recebe maior destaque visual. As demais entradas apontam somente para áreas já existentes ou entregues por changes próprias. Incluir espaço inferior suficiente e respeitar a área segura do aparelho para a barra não cobrir conteúdo.
 
+**Antes de o scan existir (decisão do dono do projeto em 22/12/2026):** a barra aparece completa, e tocar no scan mostra um aviso de que ele ainda não está disponível, sem sair da tela. A `scan-continuous` troca o aviso pela tela de scan. As outras opções eram mostrar a barra só quando o scan existisse, que era a recomendação, ou mostrá-la antes sem o botão central.
+
 **Alternativas consideradas:**
 
 - Manter só o cabeçalho atual: simples, mas não corresponde ao acesso fixo solicitado para uso com uma mão.
@@ -73,7 +81,7 @@ A gravação deve ser uma operação de lote no servidor, por exemplo `PATCH /ap
 ### 5. Integrar sem duplicar capacidades adjacentes
 
 - O conteúdo e a ordenação da coleção continuam sob `collection-core`; esta change estende seus componentes e catálogo, sem recriar filtros ou carregamento.
-- A ação de scan na barra apenas abre a experiência definida em `scan-continuous`; não implementa câmera nem reconhecimento.
+- A ação de scan na barra apenas abre a experiência definida em `scan-continuous` ou, antes dela, mostra o aviso; não implementa câmera nem reconhecimento.
 - Os detalhes usam dados oficiais por `scryfall_id`. Nenhuma imagem da câmera é salva.
 - A comparação permanece conforme `card-comparison`: origem no MVP limitada à coleção/detalhe, tabela com linhas alinhadas, até quatro cartas no PC e duas visíveis no celular, alternância para inglês e preço opcional com fonte/data. A comparação não oferece adicionar a deck; cartas fora da coleção e entrada pela busca global permanecem para `global-search`. Esta change não altera nem repete esses requisitos.
 - Os textos novos ficam em `src/messages/pt-BR.json`, sem texto visível fixo nos componentes.
@@ -82,14 +90,14 @@ A gravação deve ser uma operação de lote no servidor, por exemplo `PATCH /ap
 
 - **A barra fixa pode encobrir conteúdo em telas pequenas** → reservar espaço abaixo da página, respeitar a área segura e validar em viewport móvel.
 - **O painel ao lado pode apertar a lista em telas intermediárias** → ativar o layout dividido apenas quando houver largura suficiente; abaixo do breakpoint, usar o fluxo de painel móvel.
-- **Itens selecionados podem se juntar ao mudar o local** → executar a regra de junção e de transferência de alocações no servidor, com teste de integração e aviso na interface.
+- **Itens selecionados podem se juntar ao mudar o local, inclusive vários em um só** → executar a regra de junção e de transferência de alocações no servidor, com teste de integração que confere o total de cópias e aviso na interface.
 - **A capacidade de preços pode ainda não existir** → não mostrar placeholder nem preço sem fonte/data; o bloco só aparece quando a capacidade fornecer dados.
-- **A change do scan ainda não definiu sua rota** → escolher e testar o destino com `scan-continuous` antes de conectar a ação central.
+- **A barra pode ficar pronta antes do scan** → o botão central mostra o aviso; a `scan-continuous` tem uma tarefa para trocá-lo pela tela de scan.
 
 ## Plano de migração
 
-Sem mudança de banco, dependência ou migração de dados. A entrega depende do CRUD e dos componentes da `collection-core`; o ponto de entrada de scan deve ser combinado com `scan-continuous`. Reverter consiste em remover os componentes e a navegação acrescentados, preservando as rotas e os dados da coleção.
+Sem mudança de banco, dependência ou migração de dados. A entrega depende das telas da `collection-core`; a ligação com a tela de scan é feita pela `scan-continuous`. Reverter consiste em remover os componentes e a navegação acrescentados, preservando as rotas e os dados da coleção.
 
 ## Pergunta aberta
 
-A URL final do scan será escolhida na implementação conjunta com `scan-continuous`, pois a change atual não a define. Isso não altera o comportamento especificado: o controle central abre a entrada oficial do scan.
+A URL do scan será definida pela `scan-continuous`, que também liga o botão central a ela. Isso não impede esta change: até lá, o botão mostra o aviso.

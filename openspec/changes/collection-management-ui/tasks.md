@@ -1,6 +1,6 @@
 # Tarefas: collection-management-ui
 
-> **Pré-requisito:** executar depois que a `collection-core` entregar CRUD, listagem, alternância lista/galeria e detalhe (`collection-core`, tarefas 3.2–3.6 e 4.1–4.4). Alinhar a URL do acesso ao scan com `scan-continuous`; esta change não implementa o scan.
+> **Pré-requisitos:** a aprovação do design inteiro, registrada com a data no topo do `design.md`, e as telas da `collection-core` (tarefas 4.1–4.4); o CRUD no servidor (3.2–3.6) já está pronto. Esta change não implementa o scan.
 >
 > Em cada tarefa, escrever primeiro o teste indicado, confirmar que falha, implementar o mínimo e verificar novamente. Textos visíveis ficam em `src/messages/pt-BR.json`.
 
@@ -8,12 +8,12 @@
 
 - [ ] 1.1 **Criar operação de servidor para alterar o local dos itens selecionados (REQ-COL-13).**
   - Arquivos: alterar `src/server/collection/items.ts`; criar `src/app/api/colecao/itens/lote/route.ts`; alterar `tests/integration/collection.test.ts`.
-  - Teste que falha primeiro: mover vários itens para um local muda somente `locationId`; selecionar “Sem local” remove o vínculo; itens alocados mantêm alocações e continuam mostrando o deck como local prioritário; quando itens ficam idênticos, quantidades e alocações são reunidas; um ID inexistente, de outra conta ou local de outra conta rejeita o lote inteiro, sem alteração parcial.
+  - Teste que falha primeiro: mover vários itens para um local muda somente `locationId`; selecionar “Sem local” remove o vínculo; itens alocados mantêm alocações e continuam mostrando o deck como local prioritário; quando itens ficam idênticos, quantidades e alocações são somadas, inclusive ao mover de uma vez três itens iguais de três locais diferentes, sem perder nenhuma cópia; um ID inexistente, de outra conta ou local de outra conta rejeita o lote inteiro, sem alteração parcial.
   - Verificar: `npm run test:integration` passa.
 
 - [ ] 1.2 **Permitir seleção e edição de local na interface (REQ-COL-13).**
   - Arquivos: criar `src/components/collection/bulk-location-editor.tsx`; alterar `src/components/collection/collection-browser.tsx`, `collection-table.tsx`, `collection-grid.tsx`, `src/messages/pt-BR.json` e `tests/e2e/collection.spec.ts`.
-  - Teste que falha primeiro: selecionar vários itens na lista ou galeria exibe a ação de local em lote; confirmar um destino atualiza os itens e a seleção; a interface não oferece quantidade, acabamento, condição, idioma ou remoção como ação em lote; uma falha de gravação é informada e não é apresentada como sucesso.
+  - Teste que falha primeiro: selecionar vários itens na lista ou galeria exibe a ação de local em lote; confirmar um destino atualiza os itens e a seleção; a interface não oferece quantidade, acabamento, condição, idioma ou remoção como ação em lote; itens juntados geram aviso; uma falha de gravação é informada e não é apresentada como sucesso; sem conexão, a ação fica desabilitada com "Requer conexão" (REQ-PLA-04).
   - Verificar: `npm run test:e2e` passa em PC e celular.
 
 ## 2. Detalhe responsivo da carta
@@ -32,7 +32,7 @@
 
 - [ ] 3.1 **Adicionar navegação fixa com o scan central (REQ-PLA-13).**
   - Arquivos: criar `src/components/app-navigation.tsx`; alterar `src/app/(app)/layout.tsx`, `src/components/page-main.tsx`, `src/messages/pt-BR.json` e `tests/e2e/collection.spec.ts`.
-  - Teste que falha primeiro: em viewport de celular, a barra autenticada permanece no rodapé, o acesso ao scan fica central e destacado e o conteúdo não fica encoberto; tocar no acesso abre a URL acordada com `scan-continuous`; em viewport de PC, a barra inferior não aparece.
+  - Teste que falha primeiro: em viewport de celular, a barra autenticada permanece no rodapé, o acesso ao scan fica central e destacado e o conteúdo não fica encoberto; tocar no acesso mostra o aviso de que o scan ainda não está disponível, sem sair da tela, ou abre a tela de scan, se a `scan-continuous` já a tiver entregue; em viewport de PC, a barra inferior não aparece.
   - Verificar: `npm run build && npm run test:e2e` passa em PC e celular.
 
 ## 4. Verificação integrada

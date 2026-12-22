@@ -205,6 +205,7 @@ espanhol (pt-BR continua o principal).
 | mvp-foundation (concluída em 22/12/2026) | Repositório, Docker, estrutura OpenSpec, auth e-mail/senha, PWA com leitura offline | auth, infra, platform |
 | collection-core | Base de cartas do Scryfall, CRUD da coleção com todos os atributos, locais de guarda e modelo mínimo de decks | collection, infra |
 | card-comparison | Comparar cartas lado a lado, para decidir qual entra no deck | card-comparison |
+| collection-management-ui | Detalhe da carta ao lado da coleção no PC e em painel no celular, local de guarda em lote e navegação fixa no celular; design a aprovar | collection, platform |
 | decks-allocation | Decks, comandante e alocação com aviso, sem bloqueio | decks |
 | scan-continuous | Scan contínuo no app instalado, correção e desfazer | scan, collection, decks |
 | pricing-ligamagic | Adaptador, cache diário, fallback e totais | pricing |
