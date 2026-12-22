@@ -1,10 +1,15 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { GET as getPrintings } from "@/app/api/cartas/[oracleId]/impressoes/route";
+import { GET as getCards } from "@/app/api/cartas/route";
+import { listPrintings, searchCards } from "@/server/cards/search";
 import { syncCards } from "@/server/cards/sync";
+import { normalizeText } from "@/lib/search";
 import { getDb } from "@/server/db";
 
 import { serveScryfall } from "../support/scryfall";
 import scryfallCards from "../support/scryfall-cards.json";
+import { newSession } from "../support/session";
 
 const card = (id: string, changes: object = {}) => ({
   id: `00000000-0000-4000-8000-${id.padStart(12, "0")}`,
@@ -186,5 +191,184 @@ describe("sincronização da base de cartas", () => {
       ["Outra", false],
       ["Aarakocra Sneak", false],
     ]);
+  });
+});
+
+/** Grava uma carta só com o que a busca usa. */
+let nextId = 100;
+function save(name: string, printedName: string | null, changes: object = {}) {
+  const id = String(nextId++);
+  return getDb().card.create({
+    data: card(id, {
+      oracleId: `00000000-0000-4000-9000-${id.padStart(12, "0")}`,
+      name,
+      printedName,
+      lang: printedName ? "pt" : "en",
+      collectorNumber: id,
+      search: [name, printedName]
+        .filter(Boolean)
+        .map((text) => normalizeText(text!))
+        .join("\n"),
+      ...changes,
+    }),
+  });
+}
+
+describe("busca de cartas por nome", () => {
+  const found = async (text: string) => (await searchCards(text)).map(({ name }) => name);
+
+  it("acha a mesma carta pelo nome impresso, sem acento, e pelo nome em inglês", async () => {
+    const { oracleId } = await save("Lightning Strike", "Golpe de Relâmpago");
+    await save("Lightning Strike", null, { oracleId });
+    await save("Giant Growth", "Crescimento Gigante");
+    const expected = [{ oracleId, name: "Lightning Strike", printedName: "Golpe de Relâmpago" }];
+
+    expect(await searchCards("relamp")).toEqual(expected);
+    expect(await searchCards("LIGHTNING  str")).toEqual(expected);
+  });
+
+  it("mostra o nome em outro idioma só quando foi ele que a pessoa digitou", async () => {
+    await save("Lightning Helix", "Hélice de Rayos", { lang: "es" });
+
+    expect(await searchCards("helice")).toMatchObject([{ printedName: "Hélice de Rayos" }]);
+    expect(await searchCards("helix")).toMatchObject([{ printedName: null }]);
+  });
+
+  it("traz primeiro o nome exato, depois os que começam pelo texto", async () => {
+    await save("Ancestral Bolt", null);
+    await save("Bolt Bend", null);
+    await save("Zap", "Bolt");
+    await save("Bolt Hound", null);
+
+    expect(await found("bolt")).toEqual(["Zap", "Bolt Bend", "Bolt Hound", "Ancestral Bolt"]);
+  });
+
+  it("devolve no máximo 20 cartas", async () => {
+    for (let i = 0; i < 21; i++) await save(`Forest ${i}`, null);
+
+    expect(await searchCards("forest")).toHaveLength(20);
+  });
+
+  it("não trata %, _ e \\ como curingas", async () => {
+    await save("Lightning Bolt", null);
+    await save("100% Real_Card \\o/", null);
+
+    expect(await found("l%t")).toEqual([]);
+    expect(await found("li_ht")).toEqual([]);
+    expect(await found("0% real_card \\o")).toEqual(["100% Real_Card \\o/"]);
+  });
+
+  it("ignora registros substituídos", async () => {
+    await save("Lightning Bolt", null, { replaced: true });
+
+    expect(await searchCards("lightning")).toEqual([]);
+  });
+});
+
+describe("edições de uma carta", () => {
+  const oracleId = "00000000-0000-4000-9000-000000000001";
+
+  it("junta os idiomas de uma edição e usa a carta em inglês como base", async () => {
+    const image = "https://example.com/ingles.jpg";
+    const pt = await save("Lightning Bolt", "Raio", { oracleId, collectorNumber: "117" });
+    const en = await save("Lightning Bolt", null, {
+      oracleId,
+      collectorNumber: "117",
+      finishes: ["foil", "nonfoil", "etched"],
+      imageUrl: image,
+    });
+    const newer = await save("Lightning Bolt", "Raio", {
+      oracleId,
+      setCode: "clu",
+      setName: "Ravnica: Clue Edition",
+      releasedAt: new Date("2024-02-23"),
+    });
+    await save("Lightning Bolt", null, { oracleId, replaced: true });
+
+    expect(await listPrintings(oracleId)).toEqual([
+      expect.objectContaining({ cardId: newer.id, setCode: "clu", languages: ["pt"] }),
+      {
+        cardId: en.id,
+        setCode: "2x2",
+        setName: "Double Masters 2022",
+        collectorNumber: "117",
+        releasedAt: "2022-07-08",
+        finishes: ["nonfoil", "foil", "etched"],
+        languages: ["pt", "en"],
+        imageUrl: image,
+      },
+    ]);
+    expect(pt.id).not.toBe(en.id);
+  });
+
+  it("usa a imagem de outro idioma quando a base não tem", async () => {
+    await save("Lightning Bolt", null, { oracleId, collectorNumber: "117" });
+    const imageUrl = "https://example.com/portugues.jpg";
+    await save("Lightning Bolt", "Raio", { oracleId, collectorNumber: "117", imageUrl });
+
+    expect(await listPrintings(oracleId)).toMatchObject([{ imageUrl }]);
+  });
+});
+
+describe("rotas de cartas", () => {
+  let cookie: string;
+  const request = (path: string, headers: Record<string, string> = { cookie }) =>
+    new Request(new URL(path, process.env.BETTER_AUTH_URL), { headers });
+  const cards = (nome: string) => getCards(request(`/api/cartas?nome=${encodeURIComponent(nome)}`));
+  const printings = (oracleId: string) =>
+    getPrintings(request(`/api/cartas/${oracleId}/impressoes`), {
+      params: Promise.resolve({ oracleId }),
+    });
+  const answer = async (response: Response) => [response.status, await response.json()];
+
+  beforeAll(async () => {
+    ({ cookie } = await newSession());
+  });
+  const markLoaded = () => getDb().cardSync.create({ data: { loadedAt: new Date() } });
+
+  it("respondem com as cartas e as edições", async () => {
+    await markLoaded();
+    const { id, oracleId } = await save("Lightning Bolt", "Raio");
+
+    expect(await answer(await cards("raio"))).toEqual([
+      200,
+      [{ oracleId, name: "Lightning Bolt", printedName: "Raio" }],
+    ]);
+    expect(await answer(await printings(oracleId))).toMatchObject([200, [{ cardId: id }]]);
+  });
+
+  it("recusam menos de 2 letras, contando só o que vale para a busca", async () => {
+    await markLoaded();
+
+    for (const text of ["", "a", " a ", "a\0"]) {
+      expect(await answer(await cards(text))).toEqual([400, { code: "NAME_TOO_SHORT" }]);
+    }
+    expect((await getCards(request("/api/cartas"))).status).toBe(400);
+    expect((await cards("ab\0c")).status).toBe(200);
+  });
+
+  it("respondem 404 para uma carta que não existe", async () => {
+    await markLoaded();
+
+    for (const id of ["nao-e-uuid", "00000000-0000-4000-9000-999999999999"]) {
+      expect(await answer(await printings(id))).toEqual([404, { code: "CARD_NOT_FOUND" }]);
+    }
+  });
+
+  it("avisam que a base ainda não foi carregada", async () => {
+    const { oracleId } = await save("Lightning Bolt", "Raio");
+    const notReady = [503, { code: "CARDS_NOT_READY" }];
+
+    expect(await answer(await cards("raio"))).toEqual(notReady);
+    expect(await answer(await printings(oracleId))).toEqual(notReady);
+  });
+
+  it("exigem sessão", async () => {
+    const params = Promise.resolve({ oracleId: "x" });
+
+    expect((await getCards(request("/api/cartas?nome=raio", {}))).status).toBe(401);
+    expect((await getPrintings(request("/api/cartas/x/impressoes", {}), { params })).status).toBe(
+      401,
+    );
   });
 });

@@ -39,6 +39,11 @@ PostgreSQL 16 no Docker:
 
 Cada idioma de uma impressão tem o próprio `scryfall_id`.
 
+Na implementação, a mesma carga feita pelo app em produção, já com `faces`, levou 108 s, incluindo o download,
+e ocupou 312 MB no banco. O processo chegou a 1 GB de memória, porque o Node adia a limpeza quando há folga:
+uma amostra de 80 mil linhas passou com o heap limitado a 200 MB. Durante a carga, `/api/health` respondeu em
+até 58 ms.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -123,6 +128,8 @@ custos e textos distintos, que colunas simples misturariam.
 - Nada disso aparece nas telas desta change nem entra na cópia offline.
 
 **Acentos e maiúsculas** são ignorados na busca pelo `normalizeText()` que já existe, com índice `pg_trgm`.
+A consulta procura antes os nomes que começam pelo texto e só depois, se houver menos de 20, os que o têm no
+meio. O resultado vem na mesma ordem, e textos de 2 letras caem de 507 ms para até 125 ms na base real.
 
 ### 3. Regras de gravação em um só lugar
 

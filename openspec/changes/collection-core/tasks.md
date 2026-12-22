@@ -47,16 +47,16 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Na migration: `CREATE EXTENSION IF NOT EXISTS pg_trgm`, índice GIN no texto de busca, índice em `oracleId` e unicidade em edição, número e idioma. `faces` é um campo JSON opcional.
   - Teste que falha primeiro: gravar duas cartas de mesma edição, número e idioma é recusado pelo banco.
   - Verificar: `npm run test:integration` passa, e gerar outra migration em seguida resulta em uma vazia.
-- [ ] 2.3 **Sincronizar a base (REQ-INF-05).**
+- [x] 2.3 **Sincronizar a base (REQ-INF-05).**
   - Arquivos: criar `src/server/cards/sync.ts` e `tests/support/scryfall.ts`; alterar `src/instrumentation-node.ts`, `src/server/env.ts` e seu teste, `.env.example`, `docker-compose.yml`, `tests/support/env.ts` e `scripts/testar-compose.sh`.
   - Interface: `syncCards(options?: { apiUrl?: string; now?: Date }): Promise<"loaded" | "current" | "busy">`; `startCardSync(): void`, chamada na inicialização, que confere uma vez por dia e tenta de novo em 1 hora após uma falha; `CARD_FIELDS_VERSION = 1`; variável `CARDS_SYNC` (`on` ou `off`, com `on` como padrão).
   - `tests/support/scryfall.ts` serve a lista de arquivos e um `.jsonl.gz` pequeno em um servidor local.
   - Teste que falha primeiro, em `tests/integration/cards.test.ts`: a primeira carga grava tudo e registra a data; repetir antes de 7 dias não baixa de novo; depois de 7 dias, com arquivo novo, atualiza a carta alterada, inclusive se só o texto de regras mudou, e mantém a que saiu do arquivo; mudar `CARD_FIELDS_VERSION` força a carga; download cortado no meio não registra a data, e a tentativa seguinte completa; duas chamadas juntas fazem uma só carga; uma trava vencida há mais de 2 minutos é assumida.
   - Verificar: `npm run test:integration` e `./scripts/testar-compose.sh` passam sem acessar o Scryfall. Rodar uma carga real uma vez e registrar no PR a quantidade de cartas, o tempo e o tamanho no banco.
-- [ ] 2.4 **Buscar cartas por nome e listar edições.**
+- [x] 2.4 **Buscar cartas por nome e listar edições.**
   - Arquivos: criar `src/server/cards/search.ts`, `src/app/api/cartas/route.ts` e `src/app/api/cartas/[oracleId]/impressoes/route.ts`; alterar `src/server/session.ts`, para `withUser()` repassar os parâmetros da rota, e `tests/integration/cards.test.ts`.
   - Interface: `searchCards(name: string): Promise<{ oracleId; name; printedName }[]>`, com até 20 resultados e os nomes que começam pelo texto primeiro; `listPrintings(oracleId: string): Promise<{ cardId; setCode; setName; collectorNumber; releasedAt; finishes; languages; imageUrl }[]>`, da mais nova para a mais antiga, com `cardId` sendo a impressão de base.
-  - Teste que falha primeiro: `relamp` acha "Relâmpago" e o nome em inglês acha a mesma carta; `%` e `_` não funcionam como curingas; uma edição em inglês e português aparece uma vez, com os dois idiomas; menos de 2 letras responde 400 `NAME_TOO_SHORT`; antes da primeira carga, 503 `CARDS_NOT_READY`; sem sessão, 401.
+  - Teste que falha primeiro: `relamp` acha "Relâmpago" e o nome em inglês acha a mesma carta; `%` e `_` não funcionam como curingas; uma edição em inglês e português aparece uma vez, com os dois idiomas; menos de 2 letras responde 400 `NAME_TOO_SHORT`; antes da primeira carga, 503 `CARDS_NOT_READY`; sem sessão, 401; carta inexistente, 404 `CARD_NOT_FOUND`.
   - Verificar: `npm run test:integration` passa, e a busca na base real responde em até 200 ms, com o tempo registrado no PR.
 
 ## 3. PR 3: itens, locais e regras
