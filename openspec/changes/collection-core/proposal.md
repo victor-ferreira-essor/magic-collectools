@@ -4,23 +4,31 @@
 
 A coleção é o coração do produto: sem o registro fiel das cópias físicas (quantidade, edição,
 foil, condição, idioma, local de guarda), decks, scan, preços e importação não têm sobre o
-que operar. Esta change entrega o CRUD completo da coleção no PC e no celular.
+que operar. Esta change entrega o CRUD completo da coleção no PC e no celular. Entrega [MVP].
 
 ## What Changes
 
-- CRUD de itens da coleção com todos os atributos (quantidade, edição, foil, condição com
-  padrão Near Mint, idioma, local de guarda).
-- Itens distintos por atributo; quantidades somadas quando idênticos.
-- Quantidade nunca negativa; reduzir abaixo do alocado avisa quais decks são afetados, sem
-  bloquear.
+- Base de cartas do Scryfall no banco do app, sincronizada em lote e sem passo manual.
+- CRUD de itens da coleção com todos os atributos (quantidade, edição, acabamento, condição com
+  padrão Near Mint, idioma, local de guarda), a partir de uma busca simples por nome.
+- Coleção em tabela ou em grade de imagens, com filtros e ordenação.
+- Locais de guarda como lista do próprio usuário, que pode criar, renomear e excluir.
+- Itens distintos por atributo; quantidades somadas quando idênticos, inclusive após uma edição.
+- Quantidade nunca negativa; ao chegar a zero, o app pergunta se remove o item. Reduzir abaixo do
+  alocado avisa quais decks são afetados, sem bloquear.
 - Remoção de item com alocações exige confirmação e remove as alocações.
-- Imagem oficial em alta qualidade (Scryfall/Moxfield), com fallback para inglês quando não
-  houver imagem no idioma da cópia.
+- Modelo mínimo de decks e alocações, só para as regras acima e sem telas.
+- Imagem oficial em alta qualidade (Scryfall), com fallback para inglês quando não houver imagem
+  no idioma da cópia.
+- Coleção real disponível para consulta sem internet.
 - Coleção privada por padrão.
 - **Sem campo de preço pago em nenhum lugar do sistema.**
 
 ## Impact
 
-- Specs afetadas: `collection` (nova).
-- Origem: PDF cap. 5 · HU-COL-01..04 · RN-COL-01..08 · CA-COL-01..03.
-- Fora desta change: decks, scan, preços, busca, importação, amigos.
+- Specs alteradas: `collection` (REQ-COL-01, 02, 04 e 06 modificados; REQ-COL-09 e 10 novos).
+- Requisitos entregues como já estão nas specs permanentes: REQ-COL-03, 05, 07 e 08, REQ-INF-05,
+  REQ-NF-01 e, com dados reais, REQ-PLA-04 e 05 (CA-PLA-01).
+- Origem: PDF cap. 5 · HU-COL-01..04 · RN-COL-01..08 · CA-COL-01..03; cap. 16 · RN-INF-05.
+- Fora desta change: telas de decks e alocação manual, scan, preços, filtros da busca global,
+  importação, exportação, amigos.
