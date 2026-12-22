@@ -184,6 +184,8 @@ padroniza autorização e erros nas rotas, e o scan precisará delas.
 
 **Metas de desempenho** (REQ-NF-01 pede que nasçam aqui), com 642 itens no computador do dono do projeto:
 a coleção responde em até 300 ms no servidor, a busca de cartas em até 200 ms, e filtrar em até 100 ms.
+Medido na implementação, com 540 mil cartas sintéticas: montar a coleção de 642 itens levou 239 ms na primeira
+leitura e até 56 ms nas seguintes.
 
 ### 6. Offline com dados reais
 

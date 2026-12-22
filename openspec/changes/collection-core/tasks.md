@@ -86,7 +86,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Interface: `removeItem(userId, id, options: { confirmed: boolean }): Promise<{ removed: true } | { removed: false; decks: string[] }>`; na rota, a confirmação vem em `?confirmado=1`.
   - Teste que falha primeiro: item alocado sem confirmação responde 409 `HAS_ALLOCATIONS` com os nomes dos decks e nada muda; confirmado, some junto com as alocações, e os decks continuam; item de outra conta responde 404.
   - Verificar: `npm run test:integration` passa.
-- [ ] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
+- [x] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
   - Arquivos: criar `src/lib/card-image.ts` e seu teste; alterar `src/server/collection/items.ts`, `src/app/api/colecao/route.ts`, `src/lib/offline/snapshot.ts`, `src/lib/offline/store.test.ts`, `tests/e2e/offline.spec.ts` e `tests/integration/collection.test.ts`.
   - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
   - Teste que falha primeiro: cópia em português sem imagem própria traz nome em português e imagem em inglês; idioma que não existe no Scryfall usa a impressão de base; sem nenhuma imagem, `null`; a resposta só tem itens da conta da sessão; nenhuma chave da resposta fala em preço (CA-COL-03).

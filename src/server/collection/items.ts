@@ -4,10 +4,13 @@ import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
 
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type Card } from "@/generated/prisma/client";
+import { pickImages } from "@/lib/card-image";
 import { CONDITIONS, FINISHES, LANGUAGES } from "@/lib/cards";
+import type { OfflineCard } from "@/lib/offline/snapshot";
 
 import { findPrinting } from "../cards/search";
+import { getDb } from "../db";
 import { CollectionError } from "./errors";
 import { mergeItems, writeCollection, type Transaction } from "./write";
 
@@ -23,6 +26,58 @@ export const itemInput = z.object({
   locationId: z.guid().nullable().optional(),
 });
 export type ItemInput = z.infer<typeof itemInput>;
+
+/** Todos os itens da conta, na ordem em que entraram, com os dados no idioma de cada cópia. */
+export async function listItems(userId: string): Promise<OfflineCard[]> {
+  const items = await getDb().collectionItem.findMany({
+    where: { userId },
+    include: {
+      card: true,
+      location: { select: { id: true, name: true } },
+      allocations: {
+        select: { quantity: true, deck: { select: { name: true } } },
+        orderBy: { deck: { name: "asc" } },
+      },
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+
+  type Localized = Pick<Card, "id" | "printedName" | "imageUrl" | "imageBackUrl">;
+  const rows = await getDb().$queryRaw<(Localized & { itemId: string })[]>`
+    SELECT
+      "item"."id" AS "itemId", "own"."id", "own"."printedName", "own"."imageUrl",
+      "own"."imageBackUrl"
+    FROM "collection_item" AS "item"
+    JOIN "card" AS "base" ON "base"."id" = "item"."cardId"
+    JOIN "card" AS "own"
+      ON "own"."setCode" = "base"."setCode"
+      AND "own"."collectorNumber" = "base"."collectorNumber"
+      AND "own"."lang" = "item"."language"
+      AND NOT "own"."replaced"
+    WHERE "item"."userId" = ${userId}`;
+  const localized = new Map(rows.map((row) => [row.itemId, row]));
+
+  return items.map(({ card, ...item }) => {
+    const own = localized.get(item.id);
+    return {
+      id: item.id,
+      scryfallId: (own ?? card).id,
+      name: card.name,
+      printedName: (own ?? card).printedName,
+      setCode: card.setCode,
+      setName: card.setName,
+      collectorNumber: card.collectorNumber,
+      quantity: item.quantity,
+      finish: item.finish,
+      condition: item.condition,
+      language: item.language,
+      location: item.location,
+      decks: item.allocations.map(({ deck, quantity }) => ({ name: deck.name, quantity })),
+      ...pickImages(own, card),
+      addedAt: item.createdAt.toISOString(),
+    };
+  });
+}
 
 /** Cria o item ou soma ao idêntico. */
 export async function addItem(userId: string, input: ItemInput) {

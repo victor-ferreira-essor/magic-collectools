@@ -3,8 +3,9 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { DELETE, PATCH } from "@/app/api/colecao/itens/[id]/route";
+import { GET as getCollection } from "@/app/api/colecao/route";
 import { POST } from "@/app/api/colecao/itens/route";
-import { addItem, removeItem, updateItem } from "@/server/collection/items";
+import { addItem, listItems, removeItem, updateItem } from "@/server/collection/items";
 import { createLocation } from "@/server/collection/locations";
 import { getDb } from "@/server/db";
 
@@ -421,5 +422,74 @@ describe("rotas de itens", () => {
     ];
 
     expect(responses.map(({ status }) => status)).toEqual([401, 401, 401]);
+  });
+});
+
+describe("coleção completa", () => {
+  const url = (name: string) => `https://cards.scryfall.io/normal/front/${name}.jpg`;
+  const add = (cardId: string, changes: object = {}) =>
+    addItem(userId, { cardId, quantity: 1, finish: "nonfoil", language: "pt", ...changes });
+
+  it("traz os dados do idioma da cópia e, sem imagem nele, a imagem em inglês", async () => {
+    const english = await newCard({ imageUrl: url("en") });
+    const portuguese = await newCard({ lang: "pt", printedName: "Raio" });
+    const location = await createLocation(userId, "Pasta azul");
+    const { id } = await add(english.id, { quantity: 4, locationId: location.id });
+    await newDeck(userId, "Zumbis", { [id]: 1 });
+    await newDeck(userId, "Elfos", { [id]: 2 });
+
+    expect(await listItems(userId)).toEqual([
+      {
+        id,
+        scryfallId: portuguese.id,
+        name: "Lightning Bolt",
+        printedName: "Raio",
+        setCode: "2x2",
+        setName: "Double Masters 2022",
+        collectorNumber: "117",
+        quantity: 4,
+        finish: "nonfoil",
+        condition: "NM",
+        language: "pt",
+        location: { id: location.id, name: "Pasta azul" },
+        decks: [
+          { name: "Elfos", quantity: 2 },
+          { name: "Zumbis", quantity: 1 },
+        ],
+        imageUrl: url("en"),
+        imageBackUrl: null,
+        addedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+      },
+    ]);
+  });
+
+  it("usa a impressão de base se o idioma não existe no Scryfall, sem usar registro substituído", async () => {
+    const base = await newCard();
+    await newCard({ lang: "pt", printedName: "Antigo", imageUrl: url("antigo"), replaced: true });
+    await newCard({ lang: "pt", printedName: "Outro número", collectorNumber: "118" });
+    await add(base.id);
+
+    expect(await listItems(userId)).toMatchObject([
+      { scryfallId: base.id, printedName: null, language: "pt", imageUrl: null, location: null },
+    ]);
+  });
+
+  it("é entregue pela API só ao dono, sem cache e sem falar em preço (CA-COL-03)", async () => {
+    const { cookie, userId: owner } = await newSession();
+    const { id: cardId } = await newCard();
+    await add(cardId);
+    const mine = await addItem(owner, { cardId, quantity: 1, finish: "foil", language: "en" });
+
+    const response = await getCollection(
+      new Request(new URL("/api/colecao", process.env.BETTER_AUTH_URL), { headers: { cookie } }),
+    );
+
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const snapshot = await response.json();
+    expect(snapshot).toMatchObject({ version: 2, userId: owner, cards: [{ id: mine.id }] });
+    expect(snapshot.cards).toHaveLength(1);
+    for (const key of [...Object.keys(snapshot), ...Object.keys(snapshot.cards[0])]) {
+      expect(key).not.toMatch(/price|cost|paid|value|preco|valor/i);
+    }
   });
 });

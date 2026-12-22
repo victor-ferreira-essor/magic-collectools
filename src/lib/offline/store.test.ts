@@ -7,10 +7,21 @@ import { claimDevice, clearDevice, readSnapshot, saveSnapshot } from "./store";
 
 const card = (id: string, name = `Carta ${id}`): OfflineCard => ({
   id,
+  scryfallId: id,
   name,
+  printedName: null,
+  setCode: "exe",
   setName: "Edição",
+  collectorNumber: "1",
   quantity: 1,
+  finish: "nonfoil",
+  condition: "NM",
+  language: "pt",
+  location: null,
+  decks: [],
   imageUrl: null,
+  imageBackUrl: null,
+  addedAt: "2026-12-21T12:00:00.000Z",
 });
 
 const snapshot = (cards: OfflineCard[], userId = "ana"): Snapshot => ({

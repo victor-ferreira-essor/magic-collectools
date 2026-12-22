@@ -33,10 +33,21 @@ const test = base.extend<{ images: { url: (name: string) => string; failing: Set
 async function useSampleCards(context: BrowserContext, imageUrl: (name: string) => string) {
   const card = (id: string, name: string, quantity: number) => ({
     id,
+    scryfallId: id,
     name,
+    printedName: null,
+    setCode: "exe",
     setName: "Edição de exemplo",
+    collectorNumber: id,
     quantity,
+    finish: "nonfoil",
+    condition: "NM",
+    language: "pt",
+    location: null,
+    decks: [],
     imageUrl: imageUrl(id),
+    imageBackUrl: null,
+    addedAt: "2026-12-21T12:00:00.000Z",
   });
   await context.route("**/api/colecao", async (route) => {
     const response = await route.fetch();
