@@ -58,5 +58,11 @@ services:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
 
+  # Link HTTPS temporário para testar no celular; só sobe com ./scripts/celular.sh.
+  tunel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [celular]
+    command: tunnel --no-autoupdate --url http://app:3000
+
 volumes:
   postgres-data:
