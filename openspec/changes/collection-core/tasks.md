@@ -1,32 +1,141 @@
 # Tasks: collection-core
 
-## 1. Modelo e CRUD
+> Segue o design aprovado em 22/12/2026; as marcas [P1] a [P9] remetem às decisões em `design.md`.
+> Os grupos 2 a 5 correspondem aos PRs 2 a 5 de P9, cada um em sua branch
+> (`change/collection-core-cartas`, `-itens`, `-telas` e `-offline`) e deixando `main` funcionando.
+>
+> **Como executar:** pela etapa `openspec-apply-change`, uma tarefa por vez. Em cada uma: escrever o teste
+> citado, vê-lo falhar, implementar o mínimo, vê-lo passar e fazer um commit. Marcar a tarefa só depois da
+> verificação. Antes de cada PR, rodar todas as verificações do `AGENTS.md`.
 
-- [ ] 1.1 Modelar item da coleção (usuário, `scryfall_id`, quantidade, foil, condição, idioma, local de guarda) com Prisma + migration.
-- [ ] 1.2 Criar/editar/remover itens, com condição padrão Near Mint.
-- [ ] 1.3 Somar quantidades de itens idênticos; criar item distinto quando foil, condição, idioma ou local diferirem.
+## Restrições que valem para todas
 
-## 2. Regras de quantidade e remoção
+- Nenhuma dependência nova. Prisma 7.10.1, Next 16.5.3 e as demais versões continuam como estão.
+- Textos visíveis em `src/messages/pt-BR.json`; erros da API como código, traduzidos na tela.
+- Toda consulta parte do usuário da sessão. Item ou local de outra conta responde 404, como se não existisse.
+- Nenhum campo de preço pago, em tabela, rota ou tela.
+- Testes de unidade ficam ao lado do código; os de integração, em `tests/integration`, com o banco real.
 
-- [ ] 2.1 Impedir quantidade negativa.
-- [ ] 2.2 Ao reduzir abaixo do total alocado, avisar os decks afetados e salvar mesmo assim (CA-COL-01).
-- [ ] 2.3 Remoção de item com alocações exige confirmação e remove as alocações.
+## Situações que merecem atenção
 
-## 3. Exibição
+A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma tem teste na tarefa indicada.
 
-- [ ] 3.1 Listar, filtrar e ordenar a coleção no PC e no celular.
-- [ ] 3.2 Detalhe da carta: mostrar o deck como local prioritário quando alocada (CA-COL-02); senão, pasta/caixa.
-- [ ] 3.3 Imagem oficial em alta qualidade, com fallback para inglês (mesma impressão).
+| Situação | O que se espera | Tarefa |
+|---|---|---|
+| Buscar um nome com `%`, `_` ou `\` | São letras comuns, e não curingas | 2.4 |
+| Número de colecionador com letra ou símbolo (`12a`, `123★`) | É aceito e entra na ordem certa: 2, 12, 12a, 100 | 2.1 e 4.1 |
+| Carta com duas faces | Nome completo, e frente e verso visíveis | 2.1 e 4.4 |
+| Tocar duas vezes em "Adicionar" | Só uma adição | 4.3 |
+| Editar um item já removido ou juntado em outra aba | Aviso claro e lista atualizada, sem recriar o item | 4.4 |
 
-## 4. Leitura offline com dados reais
+## 1. PR 1: design e plano
 
-> Conclui o aceite da leitura offline iniciada em `mvp-foundation` (decisão P4 do design dela).
+- [x] 1.1 Escrever `design.md` e alinhar `proposal.md` e o delta de `collection`. Verificado: `openspec validate --all` sem erros.
+- [x] 1.2 **Aprovação do design pelo dono do projeto**, com P1 a P9 respondidas. Verificado: aprovação e data no topo de `design.md`.
+- [x] 1.3 Refazer este plano e ajustar as changes que dependem desta (`decks-allocation`, `import-manabox-csv` e `global-search`) e as pendências em `openspec/project.md`. Verificado: cada CA e cada requisito da change tem uma tarefa que o comprova.
 
-- [ ] 4.1 Ligar os dados reais da coleção ao snapshot offline, incluindo o download das imagens: preencher `cards` em `GET /api/colecao` e ajustar o contrato em `src/lib/offline/snapshot.ts` (aumentando `SNAPSHOT_VERSION` se o formato mudar).
-- [ ] 4.2 Validar CA-PLA-01 no celular: em modo avião, abrir a coleção, ver uma carta com imagem e encontrá-la pela busca.
+## 2. PR 2: base de cartas
 
-## 5. Validação
+- [ ] 2.1 **Ler uma carta do Scryfall.**
+  - Arquivos: criar `src/lib/cards.ts`, `src/server/cards/scryfall.ts` e `src/server/cards/scryfall.test.ts`.
+  - Interface: `FINISHES = ["nonfoil", "foil", "etched"]`, `CONDITIONS = ["M", "NM", "SP", "MP", "HP", "D"]` e `LANGUAGES` (`pt`, `en`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `ru`, `zhs`, `zht`), com os tipos `Finish`, `Condition` e `Language`; `parseCard(line: string): CardRow | null`, com os campos de `Card` do design.
+  - Teste que falha primeiro: carta comum em português guarda nome em inglês e impresso; carta de duas faces guarda `A // B` e as duas imagens; imagem `missing` ou `placeholder` vira `null`; número `123★` é mantido; carta que não é de papel devolve `null`; o texto de busca fica sem acento e em minúsculas.
+  - Verificar: `npm test` passa, com linhas reais do Scryfall reduzidas aos campos usados.
+- [ ] 2.2 **Criar as tabelas `Card` e `CardSync`.**
+  - Arquivos: `prisma/schema.prisma`, nova migration `cartas` e `tests/integration/cards.test.ts`.
+  - Na migration: `CREATE EXTENSION IF NOT EXISTS pg_trgm`, índice GIN no texto de busca, índice em `oracleId` e unicidade em edição, número e idioma.
+  - Teste que falha primeiro: gravar duas cartas de mesma edição, número e idioma é recusado pelo banco.
+  - Verificar: `npm run test:integration` passa, e gerar outra migration em seguida resulta em uma vazia.
+- [ ] 2.3 **Sincronizar a base (REQ-INF-05).**
+  - Arquivos: criar `src/server/cards/sync.ts` e `tests/support/scryfall.ts`; alterar `src/instrumentation-node.ts`, `src/server/env.ts` e seu teste, `.env.example`, `docker-compose.yml`, `tests/support/env.ts` e `scripts/testar-compose.sh`.
+  - Interface: `syncCards(options?: { apiUrl?: string; now?: Date }): Promise<"loaded" | "current" | "busy">`; `startCardSync(): void`, chamada na inicialização, que confere uma vez por dia e tenta de novo em 1 hora após uma falha; `CARD_FIELDS_VERSION = 1`; variável `CARDS_SYNC` (`on` ou `off`, com `on` como padrão).
+  - `tests/support/scryfall.ts` serve a lista de arquivos e um `.jsonl.gz` pequeno em um servidor local.
+  - Teste que falha primeiro, em `tests/integration/cards.test.ts`: a primeira carga grava tudo e registra a data; repetir antes de 7 dias não baixa de novo; depois de 7 dias, com arquivo novo, atualiza a carta alterada e mantém a que saiu do arquivo; mudar `CARD_FIELDS_VERSION` força a carga; download cortado no meio não registra a data, e a tentativa seguinte completa; duas chamadas juntas fazem uma só carga; uma trava vencida há mais de 2 minutos é assumida.
+  - Verificar: `npm run test:integration` e `./scripts/testar-compose.sh` passam sem acessar o Scryfall. Rodar uma carga real uma vez e registrar no PR a quantidade de cartas, o tempo e o tamanho no banco.
+- [ ] 2.4 **Buscar cartas por nome e listar edições.**
+  - Arquivos: criar `src/server/cards/search.ts`, `src/app/api/cartas/route.ts` e `src/app/api/cartas/[oracleId]/impressoes/route.ts`; alterar `src/server/session.ts`, para `withUser()` repassar os parâmetros da rota, e `tests/integration/cards.test.ts`.
+  - Interface: `searchCards(name: string): Promise<{ oracleId; name; printedName }[]>`, com até 20 resultados e os nomes que começam pelo texto primeiro; `listPrintings(oracleId: string): Promise<{ cardId; setCode; setName; collectorNumber; releasedAt; finishes; languages; imageUrl }[]>`, da mais nova para a mais antiga, com `cardId` sendo a impressão de base.
+  - Teste que falha primeiro: `relamp` acha "Relâmpago" e o nome em inglês acha a mesma carta; `%` e `_` não funcionam como curingas; uma edição em inglês e português aparece uma vez, com os dois idiomas; menos de 2 letras responde 400 `NAME_TOO_SHORT`; antes da primeira carga, 503 `CARDS_NOT_READY`; sem sessão, 401.
+  - Verificar: `npm run test:integration` passa, e a busca na base real responde em até 200 ms, com o tempo registrado no PR.
 
-- [ ] 5.1 Confirmar que nenhum campo ou valor de preço pago aparece em tela, relatório ou exportação (CA-COL-03).
-- [ ] 5.2 Confirmar que a coleção é privada por padrão.
-- [ ] 5.3 Rodar `openspec validate`.
+## 3. PR 3: itens, locais e regras
+
+- [ ] 3.1 **Criar as tabelas da coleção [P1, P5].**
+  - Arquivos: `prisma/schema.prisma`, nova migration `colecao` e `tests/integration/collection.test.ts`.
+  - Modelos: `Location`, `CollectionItem`, `Deck` (usuário, nome e formato) e `Allocation`. Na migration, escrever à mão `NULLS NOT DISTINCT` no índice único do item e `CHECK (quantity > 0)` no item e na alocação. Apagar um item ou um deck apaga as alocações dele.
+  - Teste que falha primeiro: dois itens iguais sem local são recusados pelo banco, assim como quantidade 0.
+  - Verificar: `npm run test:integration` passa, gerar outra migration resulta em uma vazia e nenhuma coluna guarda preço (CA-COL-03).
+- [ ] 3.2 **Adicionar itens (REQ-COL-01 e 02).**
+  - Arquivos: criar `src/server/collection/items.ts` e `src/app/api/colecao/itens/route.ts`; alterar `tests/integration/collection.test.ts`.
+  - Interface: `addItem(userId: string, input: ItemInput): Promise<{ id: string; quantity: number }>`; `ItemInput = { cardId; quantity; finish; condition?; language; locationId? }`, com `condition` valendo `NM` quando ausente, quantidade de 1 a 9999 e, em `language`, um dos `LANGUAGES` ou o idioma da impressão de base.
+  - Teste que falha primeiro: sem condição, grava NM; adicionar um idêntico soma; mudar acabamento, condição, idioma ou local cria outro item; dez adições simultâneas do mesmo item resultam em um item com 10; informar a carta em português ou em inglês da mesma impressão resulta no mesmo item; acabamento que a impressão não tem responde 400 `FINISH_UNAVAILABLE`; local de outra conta responde 404.
+  - Verificar: `npm run test:integration` passa.
+- [ ] 3.3 **Gerenciar locais de guarda (REQ-COL-06) [P2].**
+  - Arquivos: criar `src/server/collection/locations.ts`, `src/app/api/locais/route.ts`, `src/app/api/locais/[id]/route.ts` e `tests/integration/locations.test.ts`.
+  - Interface: `listLocations(userId)`, `createLocation(userId, name)`, `renameLocation(userId, id, name)` e `removeLocation(userId, id)`; nome de 1 a 60 caracteres, sem espaços nas pontas.
+  - Teste que falha primeiro: "Pasta azul" e "pasta Azul " são o mesmo local, com 409 `LOCATION_EXISTS`; duas contas podem ter locais de mesmo nome; renomear aparece em todos os itens; excluir deixa os itens sem local e junta os que ficarem iguais, com quantidades e alocações somadas.
+  - Verificar: `npm run test:integration` passa.
+- [ ] 3.4 **Editar itens (REQ-COL-04 e 10).**
+  - Arquivos: criar `src/app/api/colecao/itens/[id]/route.ts`; alterar `src/server/collection/items.ts` e `tests/integration/collection.test.ts`.
+  - Interface: `updateItem(userId, id, changes: Partial<ItemInput>): Promise<{ id: string; merged: boolean; overAllocated: { deck: string; quantity: number }[] }>`.
+  - Teste que falha primeiro: com 3 cópias e 2 alocadas, reduzir para 1 salva e devolve o deck afetado (**CA-COL-01**); a soma considera alocações em vários decks; quantidade 0 responde 400 e nada muda; editar até ficar igual a outro junta quantidades e alocações e devolve `merged: true`; item de outra conta responde 404 e continua intacto.
+  - Verificar: `npm run test:integration` passa, com CA-COL-01 citado no nome do teste.
+- [ ] 3.5 **Remover itens (REQ-COL-05).**
+  - Arquivos: os mesmos da 3.4.
+  - Interface: `removeItem(userId, id, options: { confirmed: boolean }): Promise<{ removed: true } | { removed: false; decks: string[] }>`; na rota, a confirmação vem em `?confirmado=1`.
+  - Teste que falha primeiro: item alocado sem confirmação responde 409 `HAS_ALLOCATIONS` com os nomes dos decks e nada muda; confirmado, some junto com as alocações, e os decks continuam; item de outra conta responde 404.
+  - Verificar: `npm run test:integration` passa.
+- [ ] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
+  - Arquivos: criar `src/lib/card-image.ts` e seu teste; alterar `src/server/collection/items.ts`, `src/app/api/colecao/route.ts`, `src/lib/offline/snapshot.ts`, `src/lib/offline/store.test.ts`, `tests/e2e/offline.spec.ts` e `tests/integration/collection.test.ts`.
+  - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
+  - Teste que falha primeiro: cópia em português sem imagem própria traz nome em português e imagem em inglês; idioma que não existe no Scryfall usa a impressão de base; sem nenhuma imagem, `null`; a resposta só tem itens da conta da sessão; nenhuma chave da resposta fala em preço (CA-COL-03).
+  - Verificar: `npm test`, `npm run test:integration` e `npm run test:e2e` passam, e com 642 itens a resposta leva até 300 ms no servidor, com o tempo registrado no PR.
+
+## 4. PR 4: telas
+
+- [ ] 4.1 **Filtrar e ordenar no navegador (REQ-COL-09).**
+  - Arquivos: criar `src/lib/collection-view.ts` e `src/lib/collection-view.test.ts`.
+  - Interface: `type CollectionView = { name; set; finish; condition; language; locationId; sort: "nome" | "edicao" | "quantidade" | "inclusao"; direction: "asc" | "desc" }`; `applyView(cards: OfflineCard[], view: CollectionView): OfflineCard[]`; `viewFromParams(params: URLSearchParams)` e `viewToParams(view)`.
+  - Teste que falha primeiro: filtros combinados atendem a todos; o nome procura no inglês e no impresso, sem acento; "Sem local" é um filtro; na mesma edição, os números ficam 2, 12, 12a, 100; parâmetro desconhecido no endereço é ignorado; 642 itens são filtrados em até 100 ms.
+  - Verificar: `npm test` passa.
+- [ ] 4.2 **Mostrar a coleção em tabela, lista e grade (REQ-COL-09) [P3].**
+  - Arquivos: criar `src/components/collection/collection-browser.tsx`, `collection-table.tsx`, `collection-grid.tsx` e `collection-filters.tsx`, `tests/support/cards.ts` e `tests/e2e/collection.spec.ts`; alterar `src/app/(app)/colecao/page.tsx`, `playwright.config.ts` e `src/messages/pt-BR.json`.
+  - `tests/support/cards.ts` grava as cartas de exemplo e o registro de carga no banco `_e2e` antes dos testes, pelo cliente do Prisma, e cria itens e decks para uma conta.
+  - Linhas fora da tela usam `content-visibility`, e as imagens da grade, `loading="lazy"`.
+  - Teste que falha primeiro, em desktop e celular: a coleção abre em tabela no PC e em lista no celular; alternar para a grade mantém o filtro; recarregar mantém a escolha e os filtros; carta sem imagem mostra nome e edição na grade; coleção vazia convida a adicionar.
+  - Verificar: `npm run build && npm run test:e2e` passa, e capturas das três visões vão no PR.
+- [ ] 4.3 **Adicionar cartas pela tela (REQ-COL-01).**
+  - Arquivos: criar `src/app/(app)/colecao/adicionar/page.tsx`, `src/components/collection/add-card.tsx`, `src/components/collection/item-fields.tsx` e `src/lib/collection-client.ts`; alterar `tests/e2e/collection.spec.ts` e `src/messages/pt-BR.json`.
+  - Interface: `item-fields.tsx` tem os campos usados também na edição, inclusive criar um local na hora; `collection-client.ts` chama as rotas, devolve o código de erro e emite o evento `colecao-alterada` após cada alteração.
+  - Teste que falha primeiro: buscar em português, escolher a edição, criar um local e salvar mostra a carta na coleção; condição, idioma e local continuam preenchidos para a próxima; só aparecem os acabamentos da impressão; dois toques seguidos em "Adicionar" gravam uma vez; `CARDS_NOT_READY` mostra "Preparando a base de cartas"; sem conexão, o botão fica desabilitado com "Requer conexão".
+  - Verificar: `npm run test:e2e` passa, em desktop e celular.
+- [ ] 4.4 **Detalhe, edição e remoção (REQ-COL-04, 05, 06, 07 e 10) [P4].**
+  - Arquivos: criar `src/components/collection/item-detail.tsx`; alterar `collection-browser.tsx`, `tests/e2e/collection.spec.ts` e `src/messages/pt-BR.json`.
+  - A imagem usa `largeImage()` e volta à `normal`, já guardada no aparelho, se não carregar.
+  - Teste que falha primeiro: carta alocada mostra o deck como local e, sem alocação, a pasta ou caixa (**CA-COL-02**); reduzir abaixo do alocado salva e avisa o deck (**CA-COL-01**); de 1 para 0 pergunta, e cancelar mantém 1; remover item alocado cita os decks antes de confirmar; edição que junta itens avisa; carta de duas faces mostra o verso; item removido em outra aba gera aviso e atualiza a lista.
+  - Verificar: `npm run test:e2e` passa, com CA-COL-01 e CA-COL-02 citados nos nomes dos testes.
+- [ ] 4.5 **Tela de locais [P2].**
+  - Arquivos: criar `src/app/(app)/locais/page.tsx` e `src/components/collection/locations.tsx`; alterar `src/app/(app)/layout.tsx`, `tests/e2e/collection.spec.ts` e `src/messages/pt-BR.json`.
+  - Teste que falha primeiro: renomear um local aparece na coleção; excluir pede confirmação, diz quantos itens ficam sem local e os mantém na coleção; nome repetido mostra erro no campo.
+  - Verificar: `npm run test:e2e` passa, em desktop e celular.
+
+## 5. PR 5: offline com dados reais e aceite
+
+- [ ] 5.1 **Atualizar a cópia do aparelho após cada alteração.**
+  - Arquivos: alterar `src/components/offline/collection-sync.tsx`, `src/lib/offline/sync.ts` e `tests/e2e/offline.spec.ts`.
+  - O componente escuta `colecao-alterada`; se já houver uma sincronização em curso, faz outra em seguida. As imagens de frente e verso são baixadas.
+  - Teste que falha primeiro: adicionar uma carta e ficar sem rede logo após a sincronização mostra a carta em `/offline`; duas alterações seguidas deixam a cópia com a última; remover um item apaga a imagem que ninguém mais usa.
+  - Verificar: `npm run test:e2e` passa.
+- [ ] 5.2 **Consulta offline completa (REQ-PLA-04 e 05).**
+  - Arquivos: alterar `src/components/offline/offline-collection.tsx`, `tests/e2e/offline.spec.ts` e `src/messages/pt-BR.json`.
+  - Usa `applyView()` na busca e mostra nome impresso, edição, acabamento, condição, idioma, local, decks e verso, sem nenhuma ação de edição.
+  - Teste que falha primeiro: sem rede, buscar pelo nome em português e pelo nome em inglês acha a mesma carta, e o detalhe mostra o local e a imagem.
+  - Verificar: `npm run test:e2e` passa.
+- [ ] 5.3 **Aceite no celular com dados reais (CA-PLA-01).** O dono do projeto instala o app pelo `./scripts/celular.sh`, cadastra cartas suas, ativa o modo avião, abre a coleção, vê uma carta com imagem e a encontra pela busca. Verificar: resultado e data registrados aqui; sem isso, a tarefa fica aberta.
+- [ ] 5.4 **Conferência final da change.** Verificar: lista no PR com cada requisito e o teste que o comprova; nenhum valor ou campo de preço pago em tela, rota ou banco (CA-COL-03); outra conta não vê a coleção (REQ-COL-08); README atualizado com a base de cartas e `CARDS_SYNC`; `openspec validate --all` e gitleaks sem achados.
+
+## Workflow follow-up
+
+- Arquivar após o merge do PR 5, pela etapa `openspec-archive-change`, incorporando o delta à spec de
+  `collection`: desta vez há requisitos novos e modificados, então `--skip-specs` não se aplica.
+- Seguir para `decks-allocation`, que confere na tela os avisos de CA-COL-01 e CA-COL-02 com decks reais.

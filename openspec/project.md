@@ -199,7 +199,7 @@ espanhol (pt-BR continua o principal).
 | Change | Entrega | Specs afetadas |
 |---|---|---|
 | mvp-foundation (concluída em 22/12/2026) | Repositório, Docker, estrutura OpenSpec, auth e-mail/senha, PWA com leitura offline | auth, infra, platform |
-| collection-core | CRUD da coleção com todos os atributos e locais de guarda | collection |
+| collection-core | Base de cartas do Scryfall, CRUD da coleção com todos os atributos, locais de guarda e modelo mínimo de decks | collection, infra |
 | decks-allocation | Decks, comandante e alocação com aviso, sem bloqueio | decks |
 | scan-continuous | Scan contínuo no app instalado, correção e desfazer | scan, collection, decks |
 | pricing-ligamagic | Adaptador, cache diário, fallback e totais | pricing |
@@ -270,6 +270,8 @@ uma change pronta.
 | Credenciais do Google OAuth | Necessárias só na fase do app final (change google-oauth); não bloqueiam o MVP |
 | Destino e domínio do deploy | Não definidos. Docker é o requisito (REQ-INF-02); a escolha do destino fica para depois do MVP funcional. Ao publicar: aceitar só HTTPS (REQ-PLA-10), definir `TRUSTED_IP_HEADER` e configurar o SMTP real |
 | Seleção de repositórios na autorização do GitHub | A autorização foi concluída, mas a seleção de repositórios acessíveis ainda estava pendente por parte do dono da conta — passo necessário para automações sobre o repositório magic-collectools |
+| Regras de uso do Scryfall | A conferir por uma pessoa no site do Scryfall, que recusa leitura automática: atribuição, uso das imagens e limites. Necessário antes de publicar o app |
+| Imagens do Moxfield | **Decidido em 22/12/2026:** só Scryfall na `collection-core`. O Moxfield segue como alternativa nas specs, sem uma forma oficial de acesso conhecida |
 | Bloqueio de usuários | Não definido. Hoje só existe remoção de amizade (REQ-AMI-06). Se bloqueio for desejado, entra como change sobre a spec friends-privacy |
 | Detalhamento fino de wishlist, trocas e estatísticas | O cap. 14 do PDF registra o que foi alinhado; campos e telas exatos serão definidos nas changes dessas funcionalidades |
 
