@@ -42,7 +42,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Interface: `FINISHES = ["nonfoil", "foil", "etched"]`, `CONDITIONS = ["M", "NM", "SP", "MP", "HP", "D"]` e `LANGUAGES` (`pt`, `en`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `ru`, `zhs`, `zht`), com os tipos `Finish`, `Condition` e `Language`; `parseCard(line: string): CardRow | null`, com os campos de `Card` do design; `CardFace = { name; manaCost?; typeLine?; text?; power?; toughness?; loyalty?; defense? }`, em `src/lib/cards.ts`.
   - Teste que falha primeiro: carta comum em português guarda nome em inglês e impresso; carta de duas faces guarda `A // B` e as duas imagens; imagem `missing` ou `placeholder` vira `null`; número `123★` é mantido; carta que não é de papel devolve `null`; o texto de busca fica sem acento e em minúsculas; `faces` tem uma entrada em carta comum e duas em carta de duas faces, cada uma com seu custo e texto; em português traz o texto impresso e, se ele faltar, não traz `text`; em outros idiomas, `faces` é `null`; poder `*` é mantido como texto.
   - Verificar: `npm test` passa, com linhas reais do Scryfall reduzidas aos campos usados.
-- [ ] 2.2 **Criar as tabelas `Card` e `CardSync`.**
+- [x] 2.2 **Criar as tabelas `Card` e `CardSync`.**
   - Arquivos: `prisma/schema.prisma`, nova migration `cartas` e `tests/integration/cards.test.ts`.
   - Na migration: `CREATE EXTENSION IF NOT EXISTS pg_trgm`, índice GIN no texto de busca, índice em `oracleId` e unicidade em edição, número e idioma. `faces` é um campo JSON opcional.
   - Teste que falha primeiro: gravar duas cartas de mesma edição, número e idioma é recusado pelo banco.

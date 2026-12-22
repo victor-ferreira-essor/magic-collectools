@@ -72,6 +72,9 @@ guardamos mudaram (um número de versão no código).
 - **Uma por vez:** a linha de `CardSync` funciona como trava, renovada a cada lote. Se o app parar no meio,
   ela vence em 2 minutos e a carga recomeça.
 - **Nada é apagado:** uma carta que saia do Scryfall continua no banco, porque pode estar em uma coleção.
+  Se ele trocar o registro de uma impressão por outro, o antigo é marcado como substituído (`replaced`) e sai
+  da busca. Sem isso, os dois disputariam a mesma edição, número e idioma, e a carga pararia. Por isso esse
+  índice único ignora os substituídos e é escrito à mão na migration (ajuste feito na implementação).
 - **Falha não derruba o app:** a causa vai para o log e há nova tentativa em 1 hora. Até a primeira
   carga terminar, a tela de adicionar mostra "Preparando a base de cartas".
 - **`CARDS_SYNC=off`** desliga a sincronização. Testes e CI usam isso, com poucas cartas gravadas pelo
@@ -88,7 +91,7 @@ guardamos mudaram (um número de versão no código).
 
 | Tabela | Conteúdo |
 |---|---|
-| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso), texto de busca e dados de jogo (`faces`) |
+| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso), texto de busca, dados de jogo (`faces`) e se foi substituída (`replaced`) |
 | `CardSync` | Data do arquivo carregado, versão dos campos e trava |
 | `Location` | Local de guarda de um usuário; nome único por usuário, sem diferenciar acento e maiúscula |
 | `CollectionItem` | Usuário, impressão, quantidade, acabamento, condição, idioma, local (opcional) e datas |
