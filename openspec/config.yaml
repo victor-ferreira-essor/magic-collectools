@@ -1,32 +1,55 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Escreva todos os artefatos em português do Brasil.
+  openspec/specs/ é a fonte da verdade. Divergência entre documentos é apontada e resolvida em uma
+  change, nunca ignorada. O que nenhum documento define é pendência do dono do produto: não invente.
+  O repositório é público: nenhum segredo ou dado pessoal em artefatos, código ou commits.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Limites do MVP:
+  - Login só com e-mail e senha.
+  - PWA, sem APK. Scan contínuo no app instalado.
+  - Offline só para leitura: ver a coleção e as imagens e buscar na coleção.
+  - Interface só em pt-BR.
+  - Ficam para depois: Google OAuth, amigos e interesses, wishlist, trocas/vendas, estatísticas,
+    cartas faltando, histórico de preços, edição offline, APK e outros idiomas.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Regras que só mudam com change aprovada:
+  - Alocar cartas em decks avisa quando faltam cópias, mas nunca bloqueia. Não repetir a mesma cópia
+    física entre decks é hábito pessoal do dono do produto, não regra do app.
+  - Todo preço exibido traz fonte e data: LigaMagic em R$, com Scryfall como fallback.
+  - Coleção e decks nascem privados; compartilhar é explícito e revogável.
+  - Nenhuma tarefa essencial de organização existe só no celular.
+  - Nunca: chat interno, registro de preço pago, alertas de preço ou fotos da câmera salvas.
+  - Fora do escopo por enquanto: scan de várias cartas em uma foto.
+
+  Termos: "carta" é uma impressão do Scryfall (scryfall_id); "cópia" é o item físico da coleção;
+  "alocação" liga uma quantidade de cópias a um deck e pode superar o que a pessoa possui.
+
+rules:
+  proposal:
+    - Cobrir um só domínio ou um recorte coerente dele.
+    - Dizer o que fica fora e se a entrega é [MVP] ou [Pós-MVP].
+    - Citar a origem no PDF (capítulo e códigos HU, RN e CA).
+  specs:
+    - Antes de escrever o delta, procurar o requisito em openspec/specs/, que já contém os do MVP e muitos [Pós-MVP]. Mudança de comportamento usa MODIFIED, com o mesmo título e o texto completo.
+    - Usar SHALL e manter no requisito o marcador [MVP] ou [Pós-MVP], o ID (REQ-XXX-NN) e a regra RN de origem.
+    - Escrever os cenários com Dado, Quando e Então, a partir dos critérios de aceite (CA). Os avisos da CLI sobre GIVEN/WHEN/THEN são esperados.
+  design:
+    - Listar as decisões que cabem ao dono do produto, com alternativas e uma recomendação.
+    - Usar o Scryfall como fonte dos dados das cartas, com sincronização em lote (bulk), não carta a carta.
+    - Usar só imagens oficiais, por scryfall_id. Se faltar a imagem em português, usar a em inglês da mesma impressão.
+  tasks:
+    - Cada tarefa diz como verificar o resultado, e cada CA da change tem uma tarefa que o comprova.
+    - O aceite do scan usa cartas reais no app instalado no Android.
+
+operations:
+  apply:
+    guidance:
+      - Só implementar uma change que o dono do produto aprovou explicitamente, e só as tarefas dela.
+      - Se a implementação exigir mudar uma regra de negócio, parar e propor a mudança na spec antes do código.
+      - Rodar `openspec validate` e a revisão de segredos antes de dar a change por pronta.
+  archive:
+    guidance:
+      - Comparar os deltas com openspec/specs/. Se os requisitos já estiverem lá, com o mesmo sentido, usar `--skip-specs`; senão, incorporar os deltas.
+      - Conferir se o que a change deixou para outra virou tarefa na change que o completa.
