@@ -16,10 +16,12 @@ para a wishlist.
 - Modo "só na minha coleção", com os atributos do item (quantidade, foil, local, decks);
   funciona offline a partir dos dados locais.
 - Resultados da busca global indicam o que o usuário já possui (quantidade e decks).
+- Na comparação de cartas, escolha entre "apenas da minha coleção" e qualquer carta existente.
 
 ## Impact
 
-- Specs afetadas: `search` (nova), `collection`, `decks` (adição pela busca).
+- Specs afetadas: `search` (nova), `collection`, `decks` (adição pela busca), `card-comparison`
+  (REQ-CMP-06, sobre a spec criada na change `card-comparison`).
 - Origem: PDF cap. 8 · HU-BUS-01..03 · RN-BUS-01..06 · CA-BUS-01..04.
 - Fora desta change: "busca avançada" (citada sem detalhamento no rascunho — não é requisito;
   se desejada, entra como change futura).

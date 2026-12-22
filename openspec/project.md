@@ -102,6 +102,8 @@ busca global para adicionar cartas, importação Manabox CSV e de listas de deck
 navegador e PWA no celular, offline somente de leitura (visualizar, ver imagens e buscar na
 coleção) e exportação CSV/JSON.
 
+**Acrescentado em 22/12/2026, por decisão do dono do projeto:** comparar cartas lado a lado.
+
 **Teste do MVP:** ele importa as 642 cartas, organiza os 4 decks, escaneia cartas novas, vê o
 valor total, usa no PC e no celular.
 
@@ -135,6 +137,7 @@ espanhol (pt-BR continua o principal).
 | Preço LigaMagic em R$ e totais | Sim | Sim | pricing |
 | Busca na coleção | Sim | Sim | search |
 | Busca global com filtros e adição | Sim | Sim | search |
+| Comparar cartas lado a lado | Sim | Sim | card-comparison |
 | Importação Manabox (CSV) | Sim | Sim | import-export |
 | Importação de listas de decks | Sim | Sim | import-export |
 | Exportação CSV/JSON | Sim | Sim | import-export |
@@ -168,6 +171,7 @@ espanhol (pt-BR continua o principal).
 | decks | Formatos, comandante, alocação com aviso sem bloqueio, cartas faltando (pós-MVP) | Cap. 6, 14.4 |
 | scan | Scan contínuo, feedback, correção, desfazer lote | Cap. 7 |
 | search | Busca global com filtros, busca na coleção, adição a partir da busca | Cap. 8 |
+| card-comparison | Comparação de cartas lado a lado (criada ao arquivar a change) | Decisão 22/12/2026, fora do PDF |
 | pricing | Adaptador LigaMagic, cache, fallback, totais, histórico (pós-MVP) | Cap. 9, 14.5 |
 | import-export | CSV Manabox, listas de decks, exportação CSV/JSON | Cap. 10 |
 | platform | PWA no MVP, APK Android depois, papéis PC/celular, offline e sincronização, idiomas da interface | Cap. 11, 14.5; decisão 21/12/2026 |
@@ -200,12 +204,13 @@ espanhol (pt-BR continua o principal).
 |---|---|---|
 | mvp-foundation (concluída em 22/12/2026) | Repositório, Docker, estrutura OpenSpec, auth e-mail/senha, PWA com leitura offline | auth, infra, platform |
 | collection-core | Base de cartas do Scryfall, CRUD da coleção com todos os atributos, locais de guarda e modelo mínimo de decks | collection, infra |
+| card-comparison | Comparar cartas lado a lado, para decidir qual entra no deck | card-comparison |
 | decks-allocation | Decks, comandante e alocação com aviso, sem bloqueio | decks |
 | scan-continuous | Scan contínuo no app instalado, correção e desfazer | scan, collection, decks |
 | pricing-ligamagic | Adaptador, cache diário, fallback e totais | pricing |
 | import-manabox-csv | Importação Manabox CSV e exportação CSV/JSON | import-export |
 | import-decklists | Importação de listas de decks (Moxfield/Archidekt/texto) | import-export |
-| global-search | Busca global com filtros, busca na coleção, adição pela busca | search, collection, decks |
+| global-search | Busca global com filtros, busca na coleção, adição pela busca e comparação com qualquer carta | search, collection, decks, card-comparison |
 
 ### Changes planejadas depois do MVP (listadas aqui, sem pastas criadas)
 

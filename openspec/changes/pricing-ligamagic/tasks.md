@@ -11,6 +11,7 @@
 - [ ] 2.1 Cache diário de preços (impressão, valor, fonte, data).
 - [ ] 2.2 Falha na consulta exibe o último preço em cache com sua data original (CA-PRE-01).
 - [ ] 2.3 Toda exibição de preço mostra data e fonte; offline, últimos preços em cache.
+- [ ] 2.4 Mostrar o preço como mais uma linha da comparação de cartas, com fonte e data (decisão P3 do design de `card-comparison`). Verificar: comparar duas cartas, uma com preço e outra sem.
 
 ## 3. Totais
 
