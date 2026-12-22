@@ -1,7 +1,8 @@
 {
   "App": {
     "name": "Magic Collectools",
-    "description": "Organize sua coleção e seus decks de Magic: The Gathering no computador e no celular."
+    "description": "Organize sua coleção e seus decks de Magic: The Gathering no computador e no celular.",
+    "shortName": "Collectools"
   },
   "Home": {
     "title": "Sua coleção de Magic, organizada",
@@ -102,5 +103,29 @@
       "action": "Entrar",
       "footer": "Se não foi você, ignore esta mensagem. Nada mudou na sua conta."
     }
+  },
+  "Offline": {
+    "noConnection": "Sem conexão",
+    "requiresConnection": "Requer conexão",
+    "newVersion": "Há uma nova versão do app.",
+    "reload": "Atualizar",
+    "copyTitle": "Consulta sem internet",
+    "copyRunning": "Preparando a consulta sem internet…",
+    "copyReady": "Coleção disponível sem internet, atualizada em {date}.",
+    "copyFailed": "Não foi possível atualizar a consulta sem internet.",
+    "images": "Imagens neste aparelho: {ready} de {total}.",
+    "imagesMissing": "{missing, plural, one {Falta # imagem.} other {Faltam # imagens.}}",
+    "retry": "Tentar de novo",
+    "title": "Coleção sem internet",
+    "online": "Você está com conexão.",
+    "openCollection": "Abrir a coleção completa",
+    "noCopy": "Não há coleção guardada neste aparelho. Conecte-se e entre na sua conta para guardar uma cópia.",
+    "readOnly": "Só para consulta. Atualizada em {date}.",
+    "empty": "Sua coleção estava vazia na última atualização.",
+    "search": "Buscar na coleção",
+    "count": "{count, plural, =0 {Nenhuma carta encontrada} one {# carta} other {# cartas}}",
+    "quantity": "{quantity, plural, one {# cópia} other {# cópias}}",
+    "noImage": "Imagem não disponível neste aparelho.",
+    "close": "Fechar"
   }
 }

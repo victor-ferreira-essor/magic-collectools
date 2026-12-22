@@ -2,7 +2,7 @@
 
 Organizador de coleção e decks de **Magic: The Gathering** — no PC, pelo navegador, e no celular, por app instalado — com scan contínuo pela câmera e valor da coleção em reais.
 
-> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, o Docker com banco e as contas com e-mail e senha; o PWA entra no próximo PR dela (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
+> **Status atual:** MVP aprovado em 04/12/2026. Em implementação: change `mvp-foundation`. Já existem a base do app, o Docker com banco, as contas com e-mail e senha e o app instalável, com consulta sem internet; as cartas entram na próxima change, `collection-core` (ver [openspec/changes/mvp-foundation](openspec/changes/mvp-foundation)).
 
 ## O problema
 
@@ -121,7 +121,7 @@ magic-collectools/
 
 ## Como rodar
 
-> Por enquanto o app tem as contas (cadastro, login e recuperação de senha) e uma coleção vazia. O PWA chega no próximo PR da `mvp-foundation`.
+> Por enquanto o app tem as contas (cadastro, login e recuperação de senha) e uma coleção vazia, que já pode ser aberta sem internet. As cartas chegam na change `collection-core`.
 >
 > Ao criar uma conta, abra o e-mail de confirmação em http://localhost:8025: no ambiente local, nenhuma mensagem sai da máquina.
 
@@ -190,6 +190,31 @@ Isso sobe o banco, aplica as migrations e abre o app em http://localhost:3000. �
 
 Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose stop app`, porque os dois usam a porta 3000.
 
+### No celular, com o app instalado
+
+O navegador só permite instalar o app e usá-lo sem internet em endereços HTTPS. Para testar no celular, use um túnel temporário, que dá um endereço HTTPS ao app do seu computador.
+
+> Enquanto o túnel estiver aberto, qualquer pessoa com o endereço chega à tela de login do seu app. Feche-o ao terminar.
+
+1. Abra o túnel e deixe o terminal aberto. Ele mostra um endereço como `https://algumas-palavras.trycloudflare.com`:
+
+   ```bash
+   docker run --rm --network host cloudflare/cloudflared:2026.12.2 tunnel --url http://localhost:3000
+   ```
+
+2. No `.env`, troque `BETTER_AUTH_URL` por esse endereço, sem barra no final.
+3. Em outro terminal, suba a versão de produção. Pare antes o `npm run dev`, que usa a mesma porta e não guarda nada para uso sem internet:
+
+   ```bash
+   docker compose up -d --build --wait app mailpit
+   ```
+
+4. No Chrome do Android, abra o endereço do túnel e entre na sua conta. O e-mail de confirmação chega ao Mailpit, em http://localhost:8025 no computador.
+5. Espere aparecer "Coleção disponível sem internet" e, no menu **⋮** do Chrome, toque em **Adicionar à tela inicial** e em **Instalar**.
+6. Ative o modo avião e abra o app pelo ícone. Deve aparecer a tela "Coleção sem internet".
+
+Ao terminar, feche o túnel com `Ctrl+C`, volte `BETTER_AUTH_URL` para `http://localhost:3000` e desinstale o app do celular: o endereço muda a cada túnel.
+
 ### Comandos úteis do Docker
 
 | Comando | O que faz |
@@ -208,6 +233,7 @@ Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose s
 - **A senha do banco não é aceita:** ela é gravada na primeira subida, e mudar o `.env` depois não a altera. Volte à senha antiga ou, se puder perder os dados, recrie o banco com `docker compose down -v`.
 - **Entrar ou criar conta falha ao abrir o app por outro endereço ou porta:** `BETTER_AUTH_URL` precisa ser o endereço que aparece no navegador. Ajuste no `.env` e reinicie o app.
 - **"Muitas tentativas":** espere um minuto. Sem `TRUSTED_IP_HEADER`, o limite soma os acessos de todos; ao publicar o app atrás de um proxy, configure essa variável (veja o `.env.example`).
+- **O app mostra uma versão antiga:** a versão de produção fica guardada no navegador. Toque em "Atualizar" no aviso de nova versão ou recarregue a página. O `npm run dev` remove essa cópia sozinho.
 - **Porta ocupada:** defina `APP_PORT` (só no Docker), `POSTGRES_PORT`, `MAILPIT_SMTP_PORT` ou `MAILPIT_WEB_PORT` no `.env`. Para o `npm run dev`, use `npm run dev -- --port 3001`.
 
 ### Se o seu `.env` é anterior ao Docker do app

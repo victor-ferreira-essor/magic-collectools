@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { GET as getCollection } from "@/app/api/colecao/route";
 import { GET as getAccount } from "@/app/api/conta/route";
 import messages from "@/messages/pt-BR.json";
 import { getAuth } from "@/server/auth";
@@ -210,6 +211,18 @@ describe("sessão", () => {
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ code: "UNAUTHORIZED" });
     expect(await accountStatus("better-auth.session_token=forjado.assinatura")).toBe(401);
+  });
+
+  it("entrega a coleção só ao dono da sessão, sem permitir cache", async () => {
+    expect((await getCollection(request("/api/colecao"))).status).toBe(401);
+
+    const person = await newVerifiedPerson();
+    const cookie = cookieOf(await signIn(person));
+    const response = await getCollection(request("/api/colecao", { cookie }));
+    const { id } = await getDb().user.findUniqueOrThrow({ where: { email: person.email } });
+
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toMatchObject({ userId: id, cards: [] });
   });
 
   it("usa cookie HttpOnly e SameSite=Lax por 30 dias", async () => {

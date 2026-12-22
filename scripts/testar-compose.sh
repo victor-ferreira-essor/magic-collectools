@@ -15,6 +15,7 @@ sql() { compose exec -T db psql -U magic -d magic_collectools -v ON_ERROR_STOP=1
 falhar() { echo "FALHOU: $1" >&2; compose logs --tail 40 >&2; exit 1; }
 trap 'compose down -v --rmi local >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 
+# Nos pipes, sem `grep -q`: ele sai antes do fim, e o pipefail acusaria erro no comando anterior.
 saudavel() {
   [[ $(curl -s --max-time 10 "http://localhost:$APP_PORT/api/health") == '{"status":"ok"}' ]]
 }
@@ -24,6 +25,9 @@ compose up -d --build --wait app mailpit || falhar "o Compose não subiu"
 saudavel || falhar "/api/health não respondeu ok"
 [[ $(compose exec -T app id -u) != 0 ]] || falhar "o app roda como root"
 [[ -z $(compose exec -T app find /app -name '.env*' -not -path '*/node_modules/*') ]] || falhar "há .env na imagem"
+for arquivo in serwist/sw.js manifest.webmanifest icon-512.png offline; do
+  curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/$arquivo" || falhar "falta /$arquivo na imagem"
+done
 curl -sf --max-time 10 "http://localhost:$MAILPIT_WEB_PORT/readyz" >/dev/null || falhar "o Mailpit não respondeu"
 
 curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/api/auth/sign-up/email" \
@@ -31,10 +35,10 @@ curl -sf --max-time 10 -o /dev/null "http://localhost:$APP_PORT/api/auth/sign-up
   -d '{"name":"teste","username":"teste","email":"teste@example.com","password":"senha-de-teste"}' ||
   falhar "o cadastro não funcionou"
 for _ in {1..20}; do
-  curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep -q "teste@example.com" && break
+  curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep "teste@example.com" >/dev/null && break
   sleep 0.5
 done
-curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep -q "teste@example.com" ||
+curl -s "http://localhost:$MAILPIT_WEB_PORT/api/v1/messages" | grep "teste@example.com" >/dev/null ||
   falhar "o e-mail de confirmação não chegou"
 
 echo "2. Persistência após down e up"
@@ -56,7 +60,7 @@ YAML
 if compose -f docker-compose.yml -f "$tmp/invalida.yml" up -d --wait app >"$tmp/log" 2>&1; then
   falhar "o app subiu apesar da migration inválida"
 fi
-compose logs migrate | grep -q "00000000000000_invalida" || falhar "o migrate falhou por outro motivo"
+compose logs migrate | grep "00000000000000_invalida" >/dev/null || falhar "o migrate falhou por outro motivo"
 [[ -z $(compose ps -q --status running app) ]] || falhar "o app está rodando"
 
 echo "OK"

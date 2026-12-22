@@ -8,6 +8,7 @@ const pages = {
   "/entrar": messages.Account.signIn.title,
   "/esqueci-senha": messages.Account.forgot.title,
   "/redefinir-senha?token=x": messages.Account.reset.title,
+  "/offline": messages.Offline.title,
 };
 
 for (const [path, title] of Object.entries(pages)) {

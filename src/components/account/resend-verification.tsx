@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { RequiresConnection } from "@/components/offline/connection-status";
 import { toAccountError, type AccountError } from "@/lib/account-errors";
 import { authClient } from "@/lib/auth-client";
 
@@ -27,14 +28,16 @@ export function ResendVerification({ email }: { email: string }) {
 
   return (
     <div className="space-y-2">
-      <button
-        type="button"
-        onClick={resend}
-        disabled={state === "pending"}
-        className="min-h-11 text-sm underline underline-offset-4 disabled:opacity-60"
-      >
-        {t("action")}
-      </button>
+      <RequiresConnection>
+        <button
+          type="button"
+          onClick={resend}
+          disabled={state === "pending"}
+          className="min-h-11 text-sm underline underline-offset-4 disabled:opacity-60"
+        >
+          {t("action")}
+        </button>
+      </RequiresConnection>
       <FormError error={error} />
     </div>
   );

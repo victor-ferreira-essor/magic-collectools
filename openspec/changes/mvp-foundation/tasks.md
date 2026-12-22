@@ -56,16 +56,16 @@
 
 ## 6. PR 5: PWA e base offline
 
-- [ ] 6.1 Integrar o Serwist ao build com Turbopack; se falhar, adotar o plano B do design e registrar lá. Verificar: o service worker ativa no build de produção.
-- [ ] 6.2 Criar o manifest completo e os ícones, incluindo `maskable`. Verificar: `lang` é `pt-BR`, o Chrome oferece a instalação, e um teste confere os campos do manifest (REQ-PLA-10).
-- [ ] 6.3 Definir as regras de cache, sem HTML autenticado nem `/api/*`. Verificar: teste inspeciona o Cache Storage após navegar com sessão ativa e não encontra nenhum dos dois.
-- [ ] 6.4 Implementar o snapshot versionado no IndexedDB, com troca em uma transação. Verificar: testes cobrem interrupção no meio da troca e repetição sem duplicar itens (REQ-NF-08).
-- [ ] 6.5 Implementar o download das imagens, com limite de paralelismo, armazenamento persistente e progresso. Verificar: teste com falha parcial mostra quantas faltam e completa na tentativa seguinte.
-- [ ] 6.6 Criar a página `/offline` com lista, detalhe e busca, lendo dados de exemplo só nos testes. Verificar: teste ponta a ponta sem rede lista, busca e abre uma carta com imagem.
-- [ ] 6.7 Criar o indicador de conexão e o componente que bloqueia escrita com "requer conexão". Verificar: teste ponta a ponta alterna a rede e confere os dois estados.
-- [ ] 6.8 Apagar os dados locais ao sair e preservá-los com sessão expirada sem rede. Verificar: um segundo usuário no mesmo navegador não vê nada do primeiro.
-- [ ] 6.9 Avisar quando houver nova versão. Verificar: teste com dois builds mostra o aviso e carrega o novo.
-- [ ] 6.10 Documentar no README o teste no celular por túnel HTTPS. Verificar: o dono do projeto segue os passos, instala o app no Android e abre `/offline` em modo avião.
+- [x] 6.1 Integrar o Serwist ao build com Turbopack; se falhar, adotar o plano B do design e registrar lá. Verificar: o service worker ativa no build de produção.
+- [x] 6.2 Criar o manifest completo e os ícones, incluindo `maskable`. Verificar: `lang` é `pt-BR`, o Chrome oferece a instalação, e um teste confere os campos do manifest (REQ-PLA-10).
+- [x] 6.3 Definir as regras de cache, sem HTML autenticado nem `/api/*`. Verificar: teste inspeciona o Cache Storage após navegar com sessão ativa e não encontra nenhum dos dois.
+- [x] 6.4 Implementar o snapshot versionado no IndexedDB, com troca em uma transação. Verificar: testes cobrem interrupção no meio da troca e repetição sem duplicar itens (REQ-NF-08).
+- [x] 6.5 Implementar o download das imagens, com limite de paralelismo, armazenamento persistente e progresso. Verificar: teste com falha parcial mostra quantas faltam e completa na tentativa seguinte.
+- [x] 6.6 Criar a página `/offline` com lista, detalhe e busca, lendo dados de exemplo só nos testes. Verificar: teste ponta a ponta sem rede lista, busca e abre uma carta com imagem.
+- [x] 6.7 Criar o indicador de conexão e o componente que bloqueia escrita com "requer conexão". Verificar: teste ponta a ponta alterna a rede e confere os dois estados.
+- [x] 6.8 Apagar os dados locais ao sair e preservá-los com sessão expirada sem rede. Verificar: um segundo usuário no mesmo navegador não vê nada do primeiro.
+- [x] 6.9 Avisar quando houver nova versão. Verificar: teste com dois builds mostra o aviso e carrega o novo.
+- [x] 6.10 Documentar no README o teste no celular por túnel HTTPS. Verificar: o dono do projeto segue os passos, instala o app no Android e abre `/offline` em modo avião.
 
 ## 7. Verificação final da change
 
