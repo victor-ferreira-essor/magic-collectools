@@ -198,7 +198,7 @@ espanhol (pt-BR continua o principal).
 
 | Change | Entrega | Specs afetadas |
 |---|---|---|
-| mvp-foundation | Repositório, Docker, estrutura OpenSpec, auth e-mail/senha, PWA com leitura offline | auth, infra, platform |
+| mvp-foundation (concluída em 22/12/2026) | Repositório, Docker, estrutura OpenSpec, auth e-mail/senha, PWA com leitura offline | auth, infra, platform |
 | collection-core | CRUD da coleção com todos os atributos e locais de guarda | collection |
 | decks-allocation | Decks, comandante e alocação com aviso, sem bloqueio | decks |
 | scan-continuous | Scan contínuo no app instalado, correção e desfazer | scan, collection, decks |
