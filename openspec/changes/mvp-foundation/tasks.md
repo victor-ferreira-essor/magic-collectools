@@ -65,7 +65,7 @@
 - [x] 6.7 Criar o indicador de conexão e o componente que bloqueia escrita com "requer conexão". Verificar: teste ponta a ponta alterna a rede e confere os dois estados.
 - [x] 6.8 Apagar os dados locais ao sair e preservá-los com sessão expirada sem rede. Verificar: um segundo usuário no mesmo navegador não vê nada do primeiro.
 - [x] 6.9 Avisar quando houver nova versão. Verificar: teste com dois builds mostra o aviso e carrega o novo.
-- [ ] 6.10 Documentar no README o teste no celular por túnel HTTPS. Verificar: o dono do projeto segue os passos, instala o app no Android e abre `/offline` em modo avião.
+- [x] 6.10 Documentar no README o teste no celular por túnel HTTPS. Verificar: o dono do projeto segue os passos, instala o app no Android e abre `/offline` em modo avião.
 
 ## 7. Verificação final da change
 

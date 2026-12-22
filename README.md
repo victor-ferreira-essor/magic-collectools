@@ -203,7 +203,7 @@ O navegador só permite instalar o app e usá-lo sem internet em endereços HTTP
    ```
 
 2. No `.env`, troque `BETTER_AUTH_URL` por esse endereço, sem barra no final.
-3. Em outro terminal, suba a versão de produção. O `npm run dev` não serve aqui, porque não guarda nada para uso sem internet:
+3. Em outro terminal, suba a versão de produção. Pare antes o `npm run dev`, que usa a mesma porta e não guarda nada para uso sem internet:
 
    ```bash
    docker compose up -d --build --wait app mailpit
