@@ -115,6 +115,7 @@ magic-collectools/
         ├── archive/          # changes concluídas, como a mvp-foundation
         ├── collection-core/
         ├── card-comparison/
+        ├── collection-management-ui/
         ├── decks-allocation/
         ├── scan-continuous/
         ├── pricing-ligamagic/
