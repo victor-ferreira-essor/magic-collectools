@@ -82,7 +82,7 @@ magic-collectools/
 ├── .env.example              # variáveis de ambiente (sem valores reais)
 ├── .gitignore
 ├── Dockerfile                # imagens do app e das migrations
-├── docker-compose.yml        # banco, migrations, app e e-mail local
+├── docker-compose.yml        # banco, migrations, app, e-mail local e túnel para o celular
 ├── .github/workflows/        # CI: qualidade, integração, ponta a ponta, Docker, segredos e specs
 ├── prisma/                   # schema e migrations do banco
 ├── src/                      # código do app (rotas, componentes, servidor, textos)
@@ -192,28 +192,27 @@ Se for voltar ao `npm run dev`, pare antes o app do Docker com `docker compose s
 
 ### No celular, com o app instalado
 
-O navegador só permite instalar o app e usá-lo sem internet em endereços HTTPS. Para testar no celular, use um túnel temporário, que dá um endereço HTTPS ao app do seu computador.
+O navegador só permite instalar o app e usá-lo sem internet em endereços HTTPS. Este comando sobe a versão de produção e cria um link HTTPS temporário para o app do seu computador:
 
-> Enquanto o túnel estiver aberto, qualquer pessoa com o endereço chega à tela de login do seu app. Feche-o ao terminar.
+```bash
+./scripts/celular.sh
+```
 
-1. Abra o túnel e deixe o terminal aberto. Ele mostra um endereço como `https://algumas-palavras.trycloudflare.com`:
+> Enquanto o link estiver aberto, qualquer pessoa que o tenha chega à tela de login do seu app. Feche-o ao terminar.
 
-   ```bash
-   docker run --rm --network host cloudflare/cloudflared:2026.12.2 tunnel --url http://localhost:3000
-   ```
+Se o `npm run dev` estiver aberto, pare-o antes: ele usa a mesma porta.
 
-2. No `.env`, troque `BETTER_AUTH_URL` por esse endereço, sem barra no final.
-3. Em outro terminal, suba a versão de produção. Pare antes o `npm run dev`, que usa a mesma porta e não guarda nada para uso sem internet:
+1. No Chrome do Android, abra o link e entre na sua conta. O e-mail de confirmação chega ao Mailpit, em http://localhost:8025 no computador.
+2. Espere aparecer "Coleção disponível sem internet" e, no menu **⋮** do Chrome, toque em **Adicionar à tela inicial** e em **Instalar**.
+3. Ative o modo avião e abra o app pelo ícone. Deve aparecer a tela "Coleção sem internet".
 
-   ```bash
-   docker compose up -d --build --wait app mailpit
-   ```
+Depois de mudar o código, rode o comando de novo: o app é atualizado e o link continua o mesmo. Para fechar o link e voltar o app a http://localhost:3000:
 
-4. No Chrome do Android, abra o endereço do túnel e entre na sua conta. O e-mail de confirmação chega ao Mailpit, em http://localhost:8025 no computador.
-5. Espere aparecer "Coleção disponível sem internet" e, no menu **⋮** do Chrome, toque em **Adicionar à tela inicial** e em **Instalar**.
-6. Ative o modo avião e abra o app pelo ícone. Deve aparecer a tela "Coleção sem internet".
+```bash
+./scripts/celular.sh parar
+```
 
-Ao terminar, feche o túnel com `Ctrl+C`, volte `BETTER_AUTH_URL` para `http://localhost:3000` e desinstale o app do celular: o endereço muda a cada túnel.
+O próximo link será outro, então desinstale do celular o app antigo.
 
 ### Comandos úteis do Docker
 
@@ -261,6 +260,7 @@ Compare-o com o `.env.example` atual e:
 | `npm run test:e2e` | Testes ponta a ponta, em um banco com sufixo `_e2e`; exige `npm run build` antes, sempre que o código mudar |
 | `npm run db:migrate` | Cria e aplica uma migration a partir do `schema.prisma` |
 | `npm run db:deploy` | Aplica as migrations pendentes |
+| `./scripts/celular.sh` | Sobe o app com um link HTTPS temporário para o celular; com `parar`, fecha o link |
 | `./scripts/testar-compose.sh` | Testa a subida do Docker do zero, isolada do ambiente local |
 
 Os textos da interface ficam em `src/messages/pt-BR.json`, nunca escritos direto nos componentes.
