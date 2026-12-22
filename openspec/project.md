@@ -268,7 +268,7 @@ uma change pronta.
 | Idioma da interface | **Decidido em 21/12/2026:** pt-BR é o idioma principal e o único do MVP; outros, como inglês e espanhol, entram depois (REQ-PLA-11/12) |
 | Provedor de e-mail | **Decidido em parte em 21/12/2026:** envio por SMTP, com Mailpit no ambiente local. O provedor real é escolhido junto com o deploy e o domínio |
 | Credenciais do Google OAuth | Necessárias só na fase do app final (change google-oauth); não bloqueiam o MVP |
-| Destino e domínio do deploy | Não definidos. Docker é o requisito (REQ-INF-02); a escolha do destino fica para depois do MVP funcional |
+| Destino e domínio do deploy | Não definidos. Docker é o requisito (REQ-INF-02); a escolha do destino fica para depois do MVP funcional. Ao publicar: aceitar só HTTPS (REQ-PLA-10), definir `TRUSTED_IP_HEADER` e configurar o SMTP real |
 | Seleção de repositórios na autorização do GitHub | A autorização foi concluída, mas a seleção de repositórios acessíveis ainda estava pendente por parte do dono da conta — passo necessário para automações sobre o repositório magic-collectools |
 | Bloqueio de usuários | Não definido. Hoje só existe remoção de amizade (REQ-AMI-06). Se bloqueio for desejado, entra como change sobre a spec friends-privacy |
 | Detalhamento fino de wishlist, trocas e estatísticas | O cap. 14 do PDF registra o que foi alinhado; campos e telas exatos serão definidos nas changes dessas funcionalidades |
