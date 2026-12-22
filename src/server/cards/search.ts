@@ -34,7 +34,7 @@ export async function cardsReady() {
 /** Cartas com o texto no nome em inglês ou impresso; primeiro o nome exato e os que começam por ele. */
 export async function searchCards(name: string): Promise<CardMatch[]> {
   const text = toSearchText(name).replace(/[\\%_]/g, "\\$&");
-  // Com 2 letras, procurar no meio do nome lê a base toda. Só vale a pena se faltarem resultados.
+  // Procurar no meio do nome é mais lento em textos curtos. Só vale a pena se faltarem resultados.
   const matches = await findCards(text, [`${text}%`, `%\n${text}%`]);
   return matches.length === MAX_RESULTS ? matches : findCards(text, [`%${text}%`]);
 }

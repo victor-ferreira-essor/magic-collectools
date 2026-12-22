@@ -131,7 +131,8 @@ custos e textos distintos, que colunas simples misturariam.
 
 **Acentos e maiúsculas** são ignorados na busca pelo `normalizeText()` que já existe, com índice `pg_trgm`.
 A consulta procura antes os nomes que começam pelo texto e só depois, se houver menos de 20, os que o têm no
-meio. O resultado vem na mesma ordem, e textos de 2 letras caem de 507 ms para até 125 ms na base real.
+meio, o que mantém a ordem e lê menos linhas. A busca exige ao menos 3 letras, por decisão do dono do projeto
+em 22/12/2026, para responder rápido. Na base real, 13 textos de 3 letras levaram até 163 ms.
 
 ### 3. Regras de gravação em um só lugar
 

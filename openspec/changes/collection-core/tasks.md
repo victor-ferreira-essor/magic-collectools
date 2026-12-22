@@ -56,7 +56,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
 - [x] 2.4 **Buscar cartas por nome e listar edições.**
   - Arquivos: criar `src/server/cards/search.ts`, `src/app/api/cartas/route.ts` e `src/app/api/cartas/[oracleId]/impressoes/route.ts`; alterar `src/server/session.ts`, para `withUser()` repassar os parâmetros da rota, e `tests/integration/cards.test.ts`.
   - Interface: `searchCards(name: string): Promise<{ oracleId; name; printedName }[]>`, com até 20 resultados e os nomes que começam pelo texto primeiro; `listPrintings(oracleId: string): Promise<{ cardId; setCode; setName; collectorNumber; releasedAt; finishes; languages; imageUrl }[]>`, da mais nova para a mais antiga, com `cardId` sendo a impressão de base.
-  - Teste que falha primeiro: `relamp` acha "Relâmpago" e o nome em inglês acha a mesma carta; `%` e `_` não funcionam como curingas; uma edição em inglês e português aparece uma vez, com os dois idiomas; menos de 2 letras responde 400 `NAME_TOO_SHORT`; antes da primeira carga, 503 `CARDS_NOT_READY`; sem sessão, 401; carta inexistente, 404 `CARD_NOT_FOUND`.
+  - Teste que falha primeiro: `relamp` acha "Relâmpago" e o nome em inglês acha a mesma carta; `%` e `_` não funcionam como curingas; uma edição em inglês e português aparece uma vez, com os dois idiomas; menos de 3 letras responde 400 `NAME_TOO_SHORT`; antes da primeira carga, 503 `CARDS_NOT_READY`; sem sessão, 401; carta inexistente, 404 `CARD_NOT_FOUND`.
   - Verificar: `npm run test:integration` passa, e a busca na base real responde em até 200 ms, com o tempo registrado no PR.
 
 ## 3. PR 3: itens, locais e regras

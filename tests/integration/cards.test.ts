@@ -410,10 +410,10 @@ describe("rotas de cartas", () => {
     expect(await answer(await printings(oracleId))).toMatchObject([200, [{ cardId: id }]]);
   });
 
-  it("recusam menos de 2 letras, contando só o que vale para a busca", async () => {
+  it("recusam menos de 3 letras, contando só o que vale para a busca", async () => {
     await markLoaded();
 
-    for (const text of ["", "a", " a ", "a\0"]) {
+    for (const text of ["", "ab", " ab ", "ab\0"]) {
       expect(await answer(await cards(text))).toEqual([400, { code: "NAME_TOO_SHORT" }]);
     }
     expect((await getCards(request("/api/cartas"))).status).toBe(400);

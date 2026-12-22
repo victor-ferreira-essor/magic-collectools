@@ -1,7 +1,7 @@
 import { cardsReady, searchCards, toSearchText } from "@/server/cards/search";
 import { withUser } from "@/server/session";
 
-const MIN_LETTERS = 2;
+const MIN_LETTERS = 3;
 
 /** Cartas por parte do nome, em inglês ou impresso: `?nome=`. */
 export const GET = withUser(async (request) => {
