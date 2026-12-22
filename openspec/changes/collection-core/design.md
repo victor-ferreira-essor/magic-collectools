@@ -1,7 +1,7 @@
 # Design: collection-core
 
 > **Status: aprovado pelo dono do projeto em 22/12/2026,** com a opção A em P5 a P8 e os cinco PRs de P9.
-> P10 foi acrescentada por ele no mesmo dia, para preparar a comparação de cartas
+> P10, para preparar a comparação de cartas, e P11, sobre idiomas raros, foram acrescentadas por ele no mesmo dia
 > (ver [Decisões do dono do projeto](#decisões-do-dono-do-projeto)).
 
 ## Context
@@ -315,3 +315,9 @@ adicionar ao deck a partir da comparação neste momento. **Decisão em 22/12/20
   depende de uma nova carga.
 - B. Acrescentar os campos só na change da comparação. A base nasce menor, mas exige outra migration e uma
   nova carga.
+
+### P11. Idiomas raros
+
+83 edições só existem em idiomas fora da nossa lista, como o phyrexiano. **Decisão em 22/12/2026: aceitar.** O
+cadastro aceita os idiomas da lista, mesmo que o Scryfall ainda não tenha a carta neles, e também qualquer outro
+em que aquela impressão exista.
