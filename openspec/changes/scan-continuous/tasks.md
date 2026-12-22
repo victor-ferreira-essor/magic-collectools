@@ -2,7 +2,7 @@
 
 ## 1. Fundação do scan
 
-- [ ] 1.1 Acesso à câmera no PWA instalado + permissão (explicar motivo e oferecer adição manual se negada).
+- [ ] 1.1 Acesso à câmera no PWA instalado + permissão (explicar motivo e oferecer adição manual se negada, REQ-PLA-08), em uma única camada de abstração para câmera e scan (REQ-PLA-10).
 - [ ] 1.2 Pipeline contínuo de identificação (OCR do nome + match no Scryfall, a validar).
 
 ## 2. Fluxo

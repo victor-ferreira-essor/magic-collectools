@@ -69,9 +69,9 @@
 
 ## 7. Verificação final da change
 
-- [ ] 7.1 Repetir a subida em clone limpo e percorrer cadastro, confirmação, login, recuperação e instalação. Verificar: CA-INF-01 e CA-AUT-01 a 03 registrados no PR.
-- [ ] 7.2 Revisar segredos no código e no histórico. Verificar: gitleaks sem achados e diff revisado manualmente (CA-INF-02).
-- [ ] 7.3 Conferir cada requisito dos deltas contra o que foi entregue. Verificar: lista no PR aponta o teste de cada um ou a change que o completa (P4).
+- [x] 7.1 Repetir a subida em clone limpo e percorrer cadastro, confirmação, login, recuperação e instalação. Verificar: CA-INF-01 e CA-AUT-01 a 03 registrados no PR.
+- [x] 7.2 Revisar segredos no código e no histórico. Verificar: gitleaks sem achados e diff revisado manualmente (CA-INF-02).
+- [x] 7.3 Conferir cada requisito dos deltas contra o que foi entregue. Verificar: lista no PR aponta o teste de cada um ou a change que o completa (P4).
 
 ## Workflow follow-up
 
