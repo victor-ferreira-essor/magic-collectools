@@ -170,6 +170,6 @@ Faça os passos você mesmo e responda com o link; não devolva instruções par
 ## Git e pull requests
 
 - **Branch:** a partir de `main`, `change/<change>`, com sufixo se houver vários PRs (`change/mvp-foundation-docker`), ou `fix/<assunto>` para correções triviais.
-- **Commits:** curtos, começando pelo verbo e sem prefixo, como `adiciona telas de cadastro`.
+- **Commits:** [convencionais](https://www.conventionalcommits.org/pt-br/v1.0.0-beta.4/), curtos, com o tipo em inglês e a descrição em português, começando pelo verbo: `feat(colecao): adiciona itens`. Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci` e `chore`. Mudança incompatível leva `!` antes dos dois-pontos e um rodapé `BREAKING CHANGE:`.
 - **PR:** título `change(<change>): <resumo>`. Um PR nunca mistura changes, e cada um deixa `main` funcionando. A descrição está detalhada no README, em "Issues e pull requests".
 - **Antes de publicar,** leia o diff inteiro em busca de segredos e dados pessoais.

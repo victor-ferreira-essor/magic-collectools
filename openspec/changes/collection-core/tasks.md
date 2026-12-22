@@ -61,34 +61,34 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
 
 ## 3. PR 3: itens, locais e regras
 
-- [ ] 3.1 **Criar as tabelas da coleção [P1, P5].**
+- [x] 3.1 **Criar as tabelas da coleção [P1, P5].**
   - Arquivos: `prisma/schema.prisma`, nova migration `colecao` e `tests/integration/collection.test.ts`.
   - Modelos: `Location`, `CollectionItem`, `Deck` (usuário, nome e formato) e `Allocation`. Na migration, escrever à mão `NULLS NOT DISTINCT` no índice único do item e `CHECK (quantity > 0)` no item e na alocação. Apagar um item ou um deck apaga as alocações dele.
   - Teste que falha primeiro: dois itens iguais sem local são recusados pelo banco, assim como quantidade 0.
   - Verificar: `npm run test:integration` passa, gerar outra migration resulta em uma vazia e nenhuma coluna guarda preço (CA-COL-03).
-- [ ] 3.2 **Adicionar itens (REQ-COL-01 e 02).**
+- [x] 3.2 **Adicionar itens (REQ-COL-01 e 02).**
   - Arquivos: criar `src/server/collection/items.ts` e `src/app/api/colecao/itens/route.ts`; alterar `tests/integration/collection.test.ts`.
-  - Interface: `addItem(userId: string, input: ItemInput): Promise<{ id: string; quantity: number }>`; `ItemInput = { cardId; quantity; finish; condition?; language; locationId? }`, com `condition` valendo `NM` quando ausente, quantidade de 1 a 9999 e, em `language`, um dos `LANGUAGES` ou o idioma da impressão de base.
-  - Teste que falha primeiro: sem condição, grava NM; adicionar um idêntico soma; mudar acabamento, condição, idioma ou local cria outro item; dez adições simultâneas do mesmo item resultam em um item com 10; informar a carta em português ou em inglês da mesma impressão resulta no mesmo item; acabamento que a impressão não tem responde 400 `FINISH_UNAVAILABLE`; local de outra conta responde 404.
+  - Interface: `addItem(userId: string, input: ItemInput): Promise<{ id: string; quantity: number }>`; `ItemInput = { cardId; quantity; finish; condition?; language; locationId? }`, com `condition` valendo `NM` quando ausente, quantidade de 1 a 9999 e, em `language`, um dos `LANGUAGES` ou qualquer outro em que a impressão exista (P11).
+  - Teste que falha primeiro: sem condição, grava NM; adicionar um idêntico soma; mudar acabamento, condição, idioma ou local cria outro item; dez adições simultâneas do mesmo item resultam em um item com 10; informar a carta em português ou em inglês da mesma impressão resulta no mesmo item; acabamento que a impressão não tem responde 400 `FINISH_UNAVAILABLE`; uma edição que só existe em phyrexiano é aceita nesse idioma (P11), e um idioma desconhecido responde 400 `LANGUAGE_UNAVAILABLE`; local de outra conta responde 404.
   - Verificar: `npm run test:integration` passa.
-- [ ] 3.3 **Gerenciar locais de guarda (REQ-COL-06) [P2].**
+- [x] 3.3 **Gerenciar locais de guarda (REQ-COL-06) [P2].**
   - Arquivos: criar `src/server/collection/locations.ts`, `src/app/api/locais/route.ts`, `src/app/api/locais/[id]/route.ts` e `tests/integration/locations.test.ts`.
   - Interface: `listLocations(userId)`, `createLocation(userId, name)`, `renameLocation(userId, id, name)` e `removeLocation(userId, id)`; nome de 1 a 60 caracteres, sem espaços nas pontas.
   - Teste que falha primeiro: "Pasta azul" e "pasta Azul " são o mesmo local, com 409 `LOCATION_EXISTS`; duas contas podem ter locais de mesmo nome; renomear aparece em todos os itens; excluir deixa os itens sem local e junta os que ficarem iguais, com quantidades e alocações somadas.
   - Verificar: `npm run test:integration` passa.
-- [ ] 3.4 **Editar itens (REQ-COL-04 e 10).**
+- [x] 3.4 **Editar itens (REQ-COL-04 e 10).**
   - Arquivos: criar `src/app/api/colecao/itens/[id]/route.ts`; alterar `src/server/collection/items.ts` e `tests/integration/collection.test.ts`.
   - Interface: `updateItem(userId, id, changes: Partial<ItemInput>): Promise<{ id: string; merged: boolean; overAllocated: { deck: string; quantity: number }[] }>`.
   - Teste que falha primeiro: com 3 cópias e 2 alocadas, reduzir para 1 salva e devolve o deck afetado (**CA-COL-01**); a soma considera alocações em vários decks; quantidade 0 responde 400 e nada muda; editar até ficar igual a outro junta quantidades e alocações e devolve `merged: true`; item de outra conta responde 404 e continua intacto.
   - Verificar: `npm run test:integration` passa, com CA-COL-01 citado no nome do teste.
-- [ ] 3.5 **Remover itens (REQ-COL-05).**
+- [x] 3.5 **Remover itens (REQ-COL-05).**
   - Arquivos: os mesmos da 3.4.
   - Interface: `removeItem(userId, id, options: { confirmed: boolean }): Promise<{ removed: true } | { removed: false; decks: string[] }>`; na rota, a confirmação vem em `?confirmado=1`.
   - Teste que falha primeiro: item alocado sem confirmação responde 409 `HAS_ALLOCATIONS` com os nomes dos decks e nada muda; confirmado, some junto com as alocações, e os decks continuam; item de outra conta responde 404.
   - Verificar: `npm run test:integration` passa.
-- [ ] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
+- [x] 3.6 **Entregar a coleção real em `GET /api/colecao` (REQ-COL-07 e 08).**
   - Arquivos: criar `src/lib/card-image.ts` e seu teste; alterar `src/server/collection/items.ts`, `src/app/api/colecao/route.ts`, `src/lib/offline/snapshot.ts`, `src/lib/offline/store.test.ts`, `tests/e2e/offline.spec.ts` e `tests/integration/collection.test.ts`.
-  - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
+  - Interface: `SNAPSHOT_VERSION = 2`; `OfflineCard = { id; scryfallId; oracleId; name; printedName; setCode; setName; collectorNumber; quantity; finish; condition; language; location: { id; name } | null; decks: { name; quantity }[]; imageUrl; imageBackUrl; addedAt }`; `listItems(userId): Promise<OfflineCard[]>`; `pickImages(localized, base)` e `largeImage(url)`.
   - Teste que falha primeiro: cópia em português sem imagem própria traz nome em português e imagem em inglês; idioma que não existe no Scryfall usa a impressão de base; sem nenhuma imagem, `null`; a resposta só tem itens da conta da sessão; nenhuma chave da resposta fala em preço (CA-COL-03).
   - Verificar: `npm test`, `npm run test:integration` e `npm run test:e2e` passam, e com 642 itens a resposta leva até 300 ms no servidor, com o tempo registrado no PR.
 
@@ -112,6 +112,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
   - Verificar: `npm run test:e2e` passa, em desktop e celular.
 - [ ] 4.4 **Detalhe, edição e remoção (REQ-COL-04, 05, 06, 07 e 10) [P4].**
   - Arquivos: criar `src/components/collection/item-detail.tsx`; alterar `collection-browser.tsx`, `tests/e2e/collection.spec.ts` e `src/messages/pt-BR.json`.
+  - A edição envia só os campos alterados: a soma pode passar de 9999, que é o limite por envio.
   - A imagem usa `largeImage()` e volta à `normal`, já guardada no aparelho, se não carregar.
   - Teste que falha primeiro: carta alocada mostra o deck como local e, sem alocação, a pasta ou caixa (**CA-COL-02**); reduzir abaixo do alocado salva e avisa o deck (**CA-COL-01**); de 1 para 0 pergunta, e cancelar mantém 1; remover item alocado cita os decks antes de confirmar; edição que junta itens avisa; carta de duas faces mostra o verso; item removido em outra aba gera aviso e atualiza a lista.
   - Verificar: `npm run test:e2e` passa, com CA-COL-01 e CA-COL-02 citados nos nomes dos testes.

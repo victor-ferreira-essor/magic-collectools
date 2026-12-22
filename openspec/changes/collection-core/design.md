@@ -1,7 +1,7 @@
 # Design: collection-core
 
 > **Status: aprovado pelo dono do projeto em 22/12/2026,** com a opção A em P5 a P8 e os cinco PRs de P9.
-> P10 foi acrescentada por ele no mesmo dia, para preparar a comparação de cartas
+> P10, para preparar a comparação de cartas, e P11, sobre idiomas raros, foram acrescentadas por ele no mesmo dia
 > (ver [Decisões do dono do projeto](#decisões-do-dono-do-projeto)).
 
 ## Context
@@ -147,7 +147,8 @@ em 22/12/2026, para responder rápido. Na base real, 13 textos de 3 letras levar
 | Remover | Sempre pede confirmação. Com alocações, a API recusa a primeira tentativa e devolve os decks afetados; confirmada, remove o item e as alocações |
 | Excluir um local | Pede confirmação; os itens passam a "Sem local" e se juntam aos idênticos |
 
-Edição e junção rodam em uma transação. Toda consulta parte do usuário da sessão; o item de outra conta
+Toda gravação roda em uma transação e uma por vez em cada conta, com uma trava na linha do usuário: duas abas não
+disputam o mesmo item (ajuste feito na implementação). Toda consulta parte do usuário da sessão; o item de outra conta
 responde como inexistente (404), sem revelar que existe.
 
 ### 4. Rotas
@@ -183,6 +184,8 @@ padroniza autorização e erros nas rotas, e o scan precisará delas.
 
 **Metas de desempenho** (REQ-NF-01 pede que nasçam aqui), com 642 itens no computador do dono do projeto:
 a coleção responde em até 300 ms no servidor, a busca de cartas em até 200 ms, e filtrar em até 100 ms.
+Medido na implementação, com 540 mil cartas sintéticas: montar a coleção de 642 itens levou 239 ms na primeira
+leitura e até 56 ms nas seguintes.
 
 ### 6. Offline com dados reais
 
@@ -225,8 +228,11 @@ CA-COL-01 e CA-COL-02 são comprovados com decks criados pelo teste, porque aind
   `decks-allocation` pode alterá-lo por migration.
 - **[375 cartas em português e 165 em inglês ficam sem imagem alguma]** → Aviso com nome e edição; a imagem
   aparece quando o Scryfall a publicar.
-- **[Uma impressão que só existe em outro idioma pode ganhar versão em inglês depois]** → Caso raro; novas
-  cópias formariam um item separado, que a pessoa pode juntar editando.
+- **[A impressão de base pode mudar: o Scryfall troca o registro ou publica a versão em inglês depois]** →
+  Ao adicionar ou editar uma carta, os itens da conta que ficaram no registro antigo passam para o atual e se
+  juntam aos idênticos. Até lá, continuam aparecendo com os dados que tinham.
+- **[Gravações da mesma conta esperam em fila, e cada uma ocupa uma conexão]** → Não pesa no uso normal. A
+  importação deve gravar em lote, em uma só transação, e não carta por carta.
 - **[As regras de uso do Scryfall não foram lidas]** → O site de documentação recusa leitura automática.
   Uma pessoa precisa conferi-las no navegador antes de publicar o app, sobretudo atribuição e uso de imagens.
 
@@ -315,3 +321,9 @@ adicionar ao deck a partir da comparação neste momento. **Decisão em 22/12/20
   depende de uma nova carga.
 - B. Acrescentar os campos só na change da comparação. A base nasce menor, mas exige outra migration e uma
   nova carga.
+
+### P11. Idiomas raros
+
+83 edições só existem em idiomas fora da nossa lista, como o phyrexiano. **Decisão em 22/12/2026: aceitar.** O
+cadastro aceita os idiomas da lista, mesmo que o Scryfall ainda não tenha a carta neles, e também qualquer outro
+em que aquela impressão exista.

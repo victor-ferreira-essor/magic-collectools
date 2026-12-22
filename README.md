@@ -300,7 +300,7 @@ Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-
 - **Título do PR:** `change(<nome-da-change>): <resumo curto>`, por exemplo: `change(scan-continuous): scan contínuo no app instalado`.
 - **Descrição do PR:** link para a change, o que foi feito, o que ficou fora, como testar (incluindo o critério de aceite da spec) e, se houver, prints ou vídeo do fluxo.
 - **Branch:** crie a partir de `main`, com o nome `change/<nome-da-change>`, mais um sufixo quando houver vários PRs, como `change/mvp-foundation-docker` (ou `fix/<assunto>` para correções triviais sem change). Não commite direto em `main`.
-- **Commits:** mensagens curtas, no imperativo e em português ou inglês — escolha uma e mantenha no PR. Exemplos: `adiciona scan contínuo com feedback sonoro`, `corrige aviso de alocação em decks`.
+- **Commits:** seguem os [Commits Convencionais](https://www.conventionalcommits.org/pt-br/v1.0.0-beta.4/), com o tipo em inglês e a descrição curta em português. Exemplos: `feat(scan): adiciona modo contínuo com feedback sonoro`, `fix(decks): corrige aviso de alocação`.
 - **Branch principal:** `main`. Não há branch de desenvolvimento separada por enquanto — a definir se o projeto crescer.
 
 ### O que revisar antes de enviar
