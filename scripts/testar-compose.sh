@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 export APP_PORT=3200 POSTGRES_PORT=55439 MAILPIT_SMTP_PORT=11025 MAILPIT_WEB_PORT=18025
 export BETTER_AUTH_URL="http://localhost:$APP_PORT"
+export CARDS_SYNC=off # o teste não depende do Scryfall
 sed -e "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
   -e "s/^BETTER_AUTH_SECRET=$/BETTER_AUTH_SECRET=$(openssl rand -hex 32)/" .env.example >"$tmp/env"
 

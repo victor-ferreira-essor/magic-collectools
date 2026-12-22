@@ -20,11 +20,16 @@ export async function requireUser(): Promise<CurrentUser> {
   return (await getUser(await headers())) ?? redirect("/entrar");
 }
 
-/** Para rotas de API: só chama o handler com um usuário; sem sessão, responde 401. */
-export function withUser(handler: (request: Request, user: CurrentUser) => Promise<Response>) {
-  return async (request: Request) => {
+/**
+ * Para rotas de API: só chama o handler com um usuário; sem sessão, responde 401. Repassa o que o
+ * Next envia depois do pedido, como os parâmetros da rota.
+ */
+export function withUser<Rest extends unknown[]>(
+  handler: (request: Request, user: CurrentUser, ...rest: Rest) => Promise<Response>,
+) {
+  return async (request: Request, ...rest: Rest) => {
     const user = await getUser(request.headers);
     if (!user) return Response.json({ code: "UNAUTHORIZED" }, { status: 401 });
-    return handler(request, user);
+    return handler(request, user, ...rest);
   };
 }

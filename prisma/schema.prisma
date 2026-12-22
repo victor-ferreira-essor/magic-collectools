@@ -84,3 +84,51 @@ model RateLimit {
 
   @@map("rate_limit")
 }
+
+// Base de cartas do Scryfall, preenchida por src/server/cards/sync.ts.
+
+/// Uma impressão em um idioma. Nunca é apagada, porque pode estar em uma coleção.
+model Card {
+  /// `scryfall_id`
+  id              String   @id @db.Uuid
+  /// O mesmo em todas as edições e idiomas da carta.
+  oracleId        String   @db.Uuid
+  lang            String
+  name            String
+  printedName     String?
+  setCode         String
+  setName         String
+  collectorNumber String
+  releasedAt      DateTime @db.Date
+  rarity          String
+  typeLine        String?
+  finishes        String[]
+  imageStatus     String
+  imageUrl        String?
+  imageBackUrl    String?
+  /// Nomes sem acento e em minúsculas, um por linha.
+  search          String
+  /// Dados de jogo por face, só em inglês e português.
+  faces           Json?
+  /// O Scryfall passou a usar outro registro para esta impressão.
+  replaced        Boolean  @default(false)
+
+  // A migration traz também um índice único em edição, número e idioma, que ignora as substituídas.
+  @@index([oracleId])
+  @@index([search(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("card")
+}
+
+/// Situação da base de cartas; tem uma só linha.
+model CardSync {
+  id            Int       @id @default(1)
+  /// Data do arquivo do Scryfall que está no banco.
+  fileUpdatedAt DateTime? @db.Timestamptz(3)
+  loadedAt      DateTime? @db.Timestamptz(3)
+  fieldsVersion Int?
+  /// Quem está carregando e até quando a trava vale sem ser renovada.
+  lockedBy      String?
+  lockedUntil   DateTime? @db.Timestamptz(3)
+
+  @@map("card_sync")
+}

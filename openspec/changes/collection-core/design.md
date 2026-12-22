@@ -39,6 +39,11 @@ PostgreSQL 16 no Docker:
 
 Cada idioma de uma impressão tem o próprio `scryfall_id`.
 
+Na implementação, a mesma carga feita pelo app em produção, já com `faces`, levou 108 s, incluindo o download,
+e ocupou 312 MB no banco. O processo chegou a 1 GB de memória, porque o Node adia a limpeza quando há folga:
+uma amostra de 80 mil linhas passou com o heap limitado a 200 MB. Durante a carga, `/api/health` respondeu em
+até 58 ms.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -70,8 +75,13 @@ guardamos mudaram (um número de versão no código).
 - **Versionada:** `CardSync` guarda a data do arquivo carregado, gravada só no fim. Uma carga
   interrompida é refeita do início, sem prejuízo, porque os lotes podem ser repetidos.
 - **Uma por vez:** a linha de `CardSync` funciona como trava, renovada a cada lote. Se o app parar no meio,
-  ela vence em 2 minutos e a carga recomeça.
+  ela vence em 2 minutos e a carga recomeça. Quem perde a trava para sem gravar mais nada.
+- **Tolera defeitos isolados:** um registro incompleto é pulado, com aviso no log. Acima de 100, a carga
+  falha, porque o formato do arquivo deve ter mudado.
 - **Nada é apagado:** uma carta que saia do Scryfall continua no banco, porque pode estar em uma coleção.
+  Se ele trocar o registro de uma impressão por outro, o antigo é marcado como substituído (`replaced`) e sai
+  da busca. Sem isso, os dois disputariam a mesma edição, número e idioma, e a carga pararia. Por isso esse
+  índice único ignora os substituídos e é escrito à mão na migration (ajuste feito na implementação).
 - **Falha não derruba o app:** a causa vai para o log e há nova tentativa em 1 hora. Até a primeira
   carga terminar, a tela de adicionar mostra "Preparando a base de cartas".
 - **`CARDS_SYNC=off`** desliga a sincronização. Testes e CI usam isso, com poucas cartas gravadas pelo
@@ -88,7 +98,7 @@ guardamos mudaram (um número de versão no código).
 
 | Tabela | Conteúdo |
 |---|---|
-| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso), texto de busca e dados de jogo (`faces`) |
+| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso), texto de busca, dados de jogo (`faces`) e se foi substituída (`replaced`) |
 | `CardSync` | Data do arquivo carregado, versão dos campos e trava |
 | `Location` | Local de guarda de um usuário; nome único por usuário, sem diferenciar acento e maiúscula |
 | `CollectionItem` | Usuário, impressão, quantidade, acabamento, condição, idioma, local (opcional) e datas |
@@ -120,6 +130,9 @@ custos e textos distintos, que colunas simples misturariam.
 - Nada disso aparece nas telas desta change nem entra na cópia offline.
 
 **Acentos e maiúsculas** são ignorados na busca pelo `normalizeText()` que já existe, com índice `pg_trgm`.
+A consulta procura antes os nomes que começam pelo texto e só depois, se houver menos de 20, os que o têm no
+meio, o que mantém a ordem e lê menos linhas. A busca exige ao menos 3 letras, por decisão do dono do projeto
+em 22/12/2026, para responder rápido. Na base real, 13 textos de 3 letras levaram até 163 ms.
 
 ### 3. Regras de gravação em um só lugar
 

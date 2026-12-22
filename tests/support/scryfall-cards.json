@@ -1,0 +1,327 @@
+{
+  "comum": {
+    "id": "e07f0415-05d1-4d40-a09f-521bed33e7e9",
+    "oracle_id": "c1882cb4-f69e-441e-8871-743ed636cad0",
+    "lang": "pt",
+    "name": "Aarakocra Sneak",
+    "printed_name": "Aarakocra Furtivo",
+    "set": "clb",
+    "set_name": "Commander Legends: Battle for Baldur's Gate",
+    "collector_number": "54",
+    "released_at": "2022-06-10",
+    "rarity": "common",
+    "layout": "normal",
+    "type_line": "Creature — Bird Rogue",
+    "printed_type_line": "Criatura — Ave Ladino",
+    "mana_cost": "{3}{U}",
+    "oracle_text": "Flying\nWhen this creature enters, you take the initiative.",
+    "printed_text": "Voar\nQuando Aarakocra Furtivo entra no campo de batalha, você assume a dianteira.",
+    "power": "1",
+    "toughness": "4",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper", "mtgo"],
+    "image_status": "lowres",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/e/0/e07f0415-05d1-4d40-a09f-521bed33e7e9.jpg?1782853528"
+    }
+  },
+  "duasFaces": {
+    "id": "aacc4102-7867-46e6-9d2a-82184b11f765",
+    "oracle_id": "edd531b9-f615-4399-8c8c-1c5e18c4acbf",
+    "lang": "pt",
+    "name": "Delver of Secrets // Insectile Aberration",
+    "set": "isd",
+    "set_name": "Innistrad",
+    "collector_number": "51",
+    "released_at": "2011-09-30",
+    "rarity": "common",
+    "layout": "transform",
+    "type_line": "Creature — Human Wizard // Creature — Human Insect",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper", "mtgo"],
+    "image_status": "lowres",
+    "card_faces": [
+      {
+        "name": "Delver of Secrets",
+        "printed_name": "Investigador de Segredos",
+        "type_line": "Creature — Human Wizard",
+        "printed_type_line": "Criatura — Humano Mago",
+        "mana_cost": "{U}",
+        "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+        "printed_text": "No início de sua manutenção, olhe o card do topo do seu grimório. Você pode revelar aquele card. Se um card de mágica instantânea ou de feitiço for revelado dessa maneira, transforme Investigador de Segredos.",
+        "power": "1",
+        "toughness": "1",
+        "image_uris": {
+          "normal": "https://cards.scryfall.io/normal/front/a/a/aacc4102-7867-46e6-9d2a-82184b11f765.jpg?1782988185"
+        }
+      },
+      {
+        "name": "Insectile Aberration",
+        "printed_name": "Aberração Insetídea",
+        "type_line": "Creature — Human Insect",
+        "printed_type_line": "Criatura — Humano Inseto",
+        "mana_cost": "",
+        "oracle_text": "Flying",
+        "printed_text": "Voar",
+        "power": "3",
+        "toughness": "2",
+        "image_uris": {
+          "normal": "https://cards.scryfall.io/normal/back/a/a/aacc4102-7867-46e6-9d2a-82184b11f765.jpg?1782988185"
+        }
+      }
+    ]
+  },
+  "aventura": {
+    "id": "b2ac809d-de9e-46b1-9b7b-87c468cd0d11",
+    "oracle_id": "d6d72f5f-8f5d-4180-b514-f22ff5482902",
+    "lang": "pt",
+    "name": "Bonecrusher Giant // Stomp",
+    "set": "eld",
+    "set_name": "Throne of Eldraine",
+    "collector_number": "115",
+    "released_at": "2019-10-04",
+    "rarity": "rare",
+    "layout": "adventure",
+    "type_line": "Creature — Giant // Instant — Adventure",
+    "mana_cost": "{2}{R} // {1}{R}",
+    "power": "4",
+    "toughness": "3",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["arena", "paper", "mtgo"],
+    "image_status": "lowres",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/b/2/b2ac809d-de9e-46b1-9b7b-87c468cd0d11.jpg?1782913380"
+    },
+    "card_faces": [
+      {
+        "name": "Bonecrusher Giant",
+        "printed_name": "Gigante Esmaga-ossos",
+        "type_line": "Creature — Giant",
+        "printed_type_line": "Criatura — Gigante",
+        "mana_cost": "{2}{R}",
+        "oracle_text": "Whenever this creature becomes the target of a spell, this creature deals 2 damage to that spell's controller.",
+        "printed_text": "Toda vez que Gigante Esmaga-ossos se torna alvo de uma mágica, Gigante Esmaga-ossos causa 2 pontos de dano ao controlador daquela mágica.",
+        "power": "4",
+        "toughness": "3"
+      },
+      {
+        "name": "Stomp",
+        "printed_name": "Pisar",
+        "type_line": "Instant — Adventure",
+        "printed_type_line": "Mágica instantânea — Aventura",
+        "mana_cost": "{1}{R}",
+        "oracle_text": "Damage can't be prevented this turn. Stomp deals 2 damage to any target.",
+        "printed_text": "Nenhum dano pode ser prevenido neste turno. Pisar causa 2 pontos de dano a qualquer alvo."
+      }
+    ]
+  },
+  "semImagem": {
+    "id": "2ac9fcba-0e61-4cdc-893c-3a63f324b1f6",
+    "oracle_id": "5a70ccfa-d12d-4e62-a1a4-f05cda2fd442",
+    "lang": "pt",
+    "name": "Abandoned Outpost",
+    "printed_name": "Posto Avançado Abandonado",
+    "set": "ody",
+    "set_name": "Odyssey",
+    "collector_number": "312",
+    "released_at": "2001-10-01",
+    "rarity": "common",
+    "layout": "normal",
+    "type_line": "Land",
+    "printed_type_line": "Terreno",
+    "mana_cost": "",
+    "oracle_text": "This land enters tapped.\n{T}: Add {W}.\n{T}, Sacrifice this land: Add one mana of any color.",
+    "printed_text": "Posto Avançado Abandonado entra em jogo virado.\n{T}: Adiciona {W} à sua reserva de mana.\n{T}, Sacrifique Posto Avançado Abandonado: Adiciona uma mana de qualquer cor a sua reserva de mana.",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper", "mtgo"],
+    "image_status": "placeholder",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/2/a/2ac9fcba-0e61-4cdc-893c-3a63f324b1f6.jpg?1783034043"
+    }
+  },
+  "estrela": {
+    "id": "5aa90ab6-2686-4462-8725-5d4370c05437",
+    "oracle_id": "4e536142-4ebe-4062-887b-5dd123c41d39",
+    "lang": "en",
+    "name": "_____",
+    "set": "unh",
+    "set_name": "Unhinged",
+    "collector_number": "23",
+    "released_at": "2004-11-19",
+    "rarity": "uncommon",
+    "layout": "normal",
+    "type_line": "Creature — Shapeshifter",
+    "mana_cost": "{1}{U}",
+    "oracle_text": "{1}: This card's name becomes the card name of your choice. Activate anywhere, anytime.",
+    "power": "1",
+    "toughness": "1",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper"],
+    "image_status": "highres_scan",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/5/a/5aa90ab6-2686-4462-8725-5d4370c05437.jpg?1783944260"
+    }
+  },
+  "digital": {
+    "id": "8d80663b-ea3f-4f7a-bff1-8fde04c05bce",
+    "oracle_id": "c208b959-d0e4-4a9a-8255-2c7cc7596767",
+    "lang": "en",
+    "name": "Abbey Gargoyles",
+    "set": "me2",
+    "set_name": "Masters Edition II",
+    "collector_number": "1",
+    "released_at": "2008-09-22",
+    "rarity": "uncommon",
+    "layout": "normal",
+    "type_line": "Creature — Gargoyle",
+    "mana_cost": "{2}{W}{W}{W}",
+    "oracle_text": "Flying, protection from red",
+    "power": "3",
+    "toughness": "4",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["mtgo"],
+    "image_status": "highres_scan",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/8/d/8d80663b-ea3f-4f7a-bff1-8fde04c05bce.jpg?1783942644"
+    }
+  },
+  "japones": {
+    "id": "e617c65e-aeff-43a3-b689-89ef8308bdf9",
+    "oracle_id": "c1882cb4-f69e-441e-8871-743ed636cad0",
+    "lang": "ja",
+    "name": "Aarakocra Sneak",
+    "printed_name": "アーラコクラの隠密",
+    "set": "clb",
+    "set_name": "Commander Legends: Battle for Baldur's Gate",
+    "collector_number": "54",
+    "released_at": "2022-06-10",
+    "rarity": "common",
+    "layout": "normal",
+    "type_line": "Creature — Bird Rogue",
+    "printed_type_line": "クリーチャー — 鳥・ならず者",
+    "mana_cost": "{3}{U}",
+    "oracle_text": "Flying\nWhen this creature enters, you take the initiative.",
+    "printed_text": "飛行\nアーラコクラの隠密が戦場に出たとき、あなたはイニシアチブを得る。",
+    "power": "1",
+    "toughness": "4",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper", "mtgo"],
+    "image_status": "lowres",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/e/6/e617c65e-aeff-43a3-b689-89ef8308bdf9.jpg?1782853527"
+    }
+  },
+  "asterisco": {
+    "id": "1cfdd410-391b-4b71-8139-f5a30653097a",
+    "oracle_id": "45900b2f-f6a9-4c42-9642-008f3c1cf6dd",
+    "lang": "en",
+    "name": "Tarmogoyf",
+    "set": "mm2",
+    "set_name": "Modern Masters 2015",
+    "collector_number": "165",
+    "released_at": "2015-05-22",
+    "rarity": "mythic",
+    "layout": "normal",
+    "type_line": "Creature — Lhurgoyf",
+    "mana_cost": "{1}{G}",
+    "oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
+    "power": "*",
+    "toughness": "1+*",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper", "mtgo"],
+    "image_status": "highres_scan",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/1/c/1cfdd410-391b-4b71-8139-f5a30653097a.jpg?1783938394"
+    }
+  },
+  "reversivel": {
+    "id": "6adadbc9-4a08-4c1d-adf7-edee73799d9e",
+    "lang": "en",
+    "name": "Adrix and Nev, Twincasters // Adrix and Nev, Twincasters",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "collector_number": "1544",
+    "released_at": "2024-02-05",
+    "rarity": "mythic",
+    "layout": "reversible_card",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["paper"],
+    "image_status": "highres_scan",
+    "card_faces": [
+      {
+        "oracle_id": "12a6cad9-eb42-43bd-9e68-aaf862cd83db",
+        "name": "Adrix and Nev, Twincasters",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Merfolk Wizard",
+        "mana_cost": "{2}{G}{U}",
+        "oracle_text": "Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nIf one or more tokens would be created under your control, twice that many of those tokens are created instead.",
+        "power": "2",
+        "toughness": "2",
+        "image_uris": {
+          "normal": "https://cards.scryfall.io/normal/front/6/a/6adadbc9-4a08-4c1d-adf7-edee73799d9e.jpg?1783913089"
+        }
+      },
+      {
+        "oracle_id": "12a6cad9-eb42-43bd-9e68-aaf862cd83db",
+        "name": "Adrix and Nev, Twincasters",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Merfolk Wizard",
+        "mana_cost": "{2}{G}{U}",
+        "oracle_text": "Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nIf one or more tokens would be created under your control, twice that many of those tokens are created instead.",
+        "power": "2",
+        "toughness": "2",
+        "image_uris": {
+          "normal": "https://cards.scryfall.io/normal/back/6/a/6adadbc9-4a08-4c1d-adf7-edee73799d9e.jpg?1783913089"
+        }
+      }
+    ]
+  },
+  "planinauta": {
+    "id": "d48d8b10-c593-48e0-984e-1465a8584519",
+    "oracle_id": "f5d9be71-91d0-4166-ba58-cbbf5d490c40",
+    "lang": "pt",
+    "name": "Ajani, the Greathearted",
+    "printed_name": "Ajani, o Magnânimo",
+    "set": "war",
+    "set_name": "War of the Spark",
+    "collector_number": "184",
+    "released_at": "2019-05-03",
+    "rarity": "rare",
+    "layout": "normal",
+    "type_line": "Legendary Planeswalker — Ajani",
+    "printed_type_line": "Planeswalker Lendário — Ajani",
+    "mana_cost": "{2}{G}{W}",
+    "oracle_text": "Creatures you control have vigilance.\n+1: You gain 3 life.\n−2: Put a +1/+1 counter on each creature you control and a loyalty counter on each other planeswalker you control.",
+    "printed_text": "As criaturas que você controla têm vigilância.\n+1: Você ganha 3 pontos de vida.\n−2: Coloque um marcador +1/+1 em cada criatura que você controla e um marcador de lealdade em cada outro planeswalker que você controla.",
+    "loyalty": "5",
+    "finishes": ["nonfoil", "foil"],
+    "games": ["arena", "paper", "mtgo"],
+    "image_status": "lowres",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/d/4/d48d8b10-c593-48e0-984e-1465a8584519.jpg?1782921027"
+    }
+  },
+  "etched": {
+    "id": "de313e48-4e68-48ea-973e-37aef5b9c1d0",
+    "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a",
+    "lang": "en",
+    "name": "Abaddon the Despoiler",
+    "set": "40k",
+    "set_name": "Warhammer 40,000 Commander",
+    "collector_number": "319",
+    "released_at": "2022-10-07",
+    "rarity": "mythic",
+    "layout": "normal",
+    "type_line": "Legendary Creature — Astartes Warrior",
+    "mana_cost": "{2}{U}{B}{R}",
+    "oracle_text": "Trample\nMark of Chaos Ascendant — During your turn, spells you cast from your hand with mana value X or less have cascade, where X is the total amount of life your opponents have lost this turn.",
+    "power": "5",
+    "toughness": "5",
+    "finishes": ["etched"],
+    "games": ["paper"],
+    "image_status": "highres_scan",
+    "image_uris": {
+      "normal": "https://cards.scryfall.io/normal/front/d/e/de313e48-4e68-48ea-973e-37aef5b9c1d0.jpg?1783920672"
+    }
+  }
+}
