@@ -10,19 +10,22 @@ datasource db {
 // Modelos do Better Auth. Os nomes dos campos seguem o que a biblioteca espera.
 
 model User {
-  id              String    @id
+  id              String           @id
   /// Sempre em minúsculas; `displayUsername` guarda a grafia escolhida.
-  username        String    @unique
+  username        String           @unique
   displayUsername String?
   /// Exigido pela biblioteca; repete o nome de usuário.
   name            String
-  email           String    @unique
-  emailVerified   Boolean   @default(false)
+  email           String           @unique
+  emailVerified   Boolean          @default(false)
   image           String?
-  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
   sessions        Session[]
   accounts        Account[]
+  locations       Location[]
+  items           CollectionItem[]
+  decks           Deck[]
 
   @@map("user")
 }
@@ -90,16 +93,16 @@ model RateLimit {
 /// Uma impressão em um idioma. Nunca é apagada, porque pode estar em uma coleção.
 model Card {
   /// `scryfall_id`
-  id              String   @id @db.Uuid
+  id              String           @id @db.Uuid
   /// O mesmo em todas as edições e idiomas da carta.
-  oracleId        String   @db.Uuid
+  oracleId        String           @db.Uuid
   lang            String
   name            String
   printedName     String?
   setCode         String
   setName         String
   collectorNumber String
-  releasedAt      DateTime @db.Date
+  releasedAt      DateTime         @db.Date
   rarity          String
   typeLine        String?
   finishes        String[]
@@ -111,7 +114,8 @@ model Card {
   /// Dados de jogo por face, só em inglês e português.
   faces           Json?
   /// O Scryfall passou a usar outro registro para esta impressão.
-  replaced        Boolean  @default(false)
+  replaced        Boolean          @default(false)
+  items           CollectionItem[]
 
   // A migration traz também um índice único em edição, número e idioma, que ignora as substituídas.
   @@index([oracleId])
@@ -131,4 +135,77 @@ model CardSync {
   lockedUntil   DateTime? @db.Timestamptz(3)
 
   @@map("card_sync")
+}
+
+// Coleção. As regras de gravação ficam em src/server/collection.
+
+/// Pasta, caixa ou outro lugar onde a pessoa guarda as cartas.
+model Location {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  /// Nome sem acento e em minúsculas: "Pasta azul" e "pasta Azul" são o mesmo local.
+  nameKey   String
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  items     CollectionItem[]
+
+  @@unique([userId, nameKey])
+  @@map("location")
+}
+
+/// Cópias iguais em todos os atributos.
+model CollectionItem {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// A impressão de base: em inglês ou, se não existir, a de outro idioma.
+  cardId      String       @db.Uuid
+  card        Card         @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  /// A migration exige que seja maior que zero.
+  quantity    Int
+  finish      String
+  condition   String
+  language    String
+  /// Excluir um local passa antes por `removeLocation`, que junta os itens que ficarem iguais.
+  locationId  String?      @db.Uuid
+  location    Location?    @relation(fields: [locationId], references: [id], onDelete: NoAction)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  allocations Allocation[]
+
+  // Na migration, este índice trata dois itens sem local como iguais (NULLS NOT DISTINCT).
+  @@unique([userId, cardId, finish, condition, language, locationId], map: "collection_item_identity_key")
+  @@index([cardId])
+  @@index([locationId])
+  @@map("collection_item")
+}
+
+/// Só o que as regras da coleção usam; a change decks-allocation completa.
+model Deck {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  format      String
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  allocations Allocation[]
+
+  @@index([userId])
+  @@map("deck")
+}
+
+/// Cópias de um item usadas em um deck; podem passar da quantidade que a pessoa tem.
+model Allocation {
+  deckId   String         @db.Uuid
+  deck     Deck           @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  itemId   String         @db.Uuid
+  item     CollectionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  /// A migration exige que seja maior que zero.
+  quantity Int
+
+  @@id([deckId, itemId])
+  @@index([itemId])
+  @@map("allocation")
 }

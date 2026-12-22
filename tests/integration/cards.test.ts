@@ -9,6 +9,7 @@ import { syncCards } from "@/server/cards/sync";
 import { normalizeText } from "@/lib/search";
 import { getDb } from "@/server/db";
 
+import { clearCards } from "../support/collection";
 import { serveScryfall } from "../support/scryfall";
 import scryfallCards from "../support/scryfall-cards.json";
 import { newSession } from "../support/session";
@@ -31,7 +32,7 @@ const card = (id: string, changes: object = {}) => ({
 });
 
 beforeEach(async () => {
-  await getDb().card.deleteMany();
+  await clearCards();
   await getDb().cardSync.deleteMany();
 });
 

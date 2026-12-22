@@ -61,7 +61,7 @@ A spec não as cita, mas são as mais prováveis de incomodar quem usa. Cada uma
 
 ## 3. PR 3: itens, locais e regras
 
-- [ ] 3.1 **Criar as tabelas da coleção [P1, P5].**
+- [x] 3.1 **Criar as tabelas da coleção [P1, P5].**
   - Arquivos: `prisma/schema.prisma`, nova migration `colecao` e `tests/integration/collection.test.ts`.
   - Modelos: `Location`, `CollectionItem`, `Deck` (usuário, nome e formato) e `Allocation`. Na migration, escrever à mão `NULLS NOT DISTINCT` no índice único do item e `CHECK (quantity > 0)` no item e na alocação. Apagar um item ou um deck apaga as alocações dele.
   - Teste que falha primeiro: dois itens iguais sem local são recusados pelo banco, assim como quantidade 0.
