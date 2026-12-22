@@ -1,6 +1,7 @@
 # Design: collection-core
 
-> **Status: aprovado pelo dono do projeto em 22/12/2026,** com a opção A em P5 a P8 e os cinco PRs de P9
+> **Status: aprovado pelo dono do projeto em 22/12/2026,** com a opção A em P5 a P8 e os cinco PRs de P9.
+> P10 foi acrescentada por ele no mesmo dia, para preparar a comparação de cartas
 > (ver [Decisões do dono do projeto](#decisões-do-dono-do-projeto)).
 
 ## Context
@@ -32,6 +33,9 @@ PostgreSQL 16 no Docker:
 | Busca por parte do nome | 2 a 12 ms |
 | Cartas em português | 38.896, das quais 9.786 sem imagem própria |
 | Dessas 9.786, com imagem em inglês | 9.411 |
+| Cartas em português que têm regras | 38.404, das quais 31.161 com o texto em português |
+| Das 7.243 sem esse texto, com a mesma impressão em inglês | 6.883 |
+| Custo, texto e atributos de todos os idiomas, no banco | 160 MB a mais |
 
 Cada idioma de uma impressão tem o próprio `scryfall_id`.
 
@@ -48,6 +52,7 @@ Cada idioma de uma impressão tem o próprio `scryfall_id`.
 
 - Telas de decks e alocação manual (ver P5).
 - Filtros da busca global, preços, importação e exportação.
+- A tela de comparar cartas, que terá change própria. Aqui só entram os dados de que ela precisa (P10).
 - Mudar só parte das cópias de um item de uma vez. Para mover 1 de 4 cópias, reduz-se o item e
   adiciona-se outro.
 - Desfazer edição ou remoção.
@@ -83,7 +88,7 @@ guardamos mudaram (um número de versão no código).
 
 | Tabela | Conteúdo |
 |---|---|
-| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso) e texto de busca |
+| `Card` | Uma linha por `scryfall_id`: `oracleId`, idioma, nome em inglês e impresso, edição, número, data, raridade, tipo, acabamentos, situação da imagem, endereços da imagem (frente e verso), texto de busca e dados de jogo (`faces`) |
 | `CardSync` | Data do arquivo carregado, versão dos campos e trava |
 | `Location` | Local de guarda de um usuário; nome único por usuário, sem diferenciar acento e maiúscula |
 | `CollectionItem` | Usuário, impressão, quantidade, acabamento, condição, idioma, local (opcional) e datas |
@@ -103,6 +108,16 @@ migration. Testado: o Prisma 7.10.1 não tenta desfazê-lo. A quantidade tem `CH
 **Imagem,** na ordem: a do idioma da cópia; a da impressão de base; um aviso com nome e edição. Imagens
 marcadas pelo Scryfall como `missing` ou `placeholder` contam como ausentes. A lista e o offline usam o
 tamanho `normal`; o detalhe com internet, o `large`. Cartas de dupla face guardam as duas imagens.
+
+**Dados de jogo (P10):** `faces` é um campo JSON com uma entrada por face: nome, custo de mana, tipo, texto de
+regras, poder, resistência, lealdade e defesa, só com os valores que a face tem. Uma carta de duas faces tem
+custos e textos distintos, que colunas simples misturariam.
+
+- Só cartas em inglês e português guardam `faces`: são 147 mil das 543 mil, e a interface do MVP é em
+  português. Isso evita a maior parte dos 160 MB medidos.
+- Em inglês, o texto é o oficial e atualizado. Em português, é o impresso na carta, que pode estar
+  desatualizado em impressões antigas. Sem texto em português, o campo fica ausente, e quem exibe usa o inglês.
+- Nada disso aparece nas telas desta change nem entra na cópia offline.
 
 **Acentos e maiúsculas** são ignorados na busca pelo `normalizeText()` que já existe, com índice `pg_trgm`.
 
@@ -185,7 +200,7 @@ CA-COL-01 e CA-COL-02 são comprovados com decks criados pelo teste, porque aind
 - **`decks-allocation`:** aproveita `Deck` e `Allocation`, e confere na tela os avisos que aqui só têm
   teste.
 - **`import-manabox-csv`:** define a correspondência da escala de condição (P6) e do *etched* (P7).
-- **`global-search`:** acrescenta cor e custo de mana à base de cartas criada aqui.
+- **`global-search`:** acrescenta cor e valor de mana à base criada aqui, que já guarda o custo em símbolos.
 
 ## Risks / Trade-offs
 
@@ -276,3 +291,14 @@ As specs citam o Moxfield como alternativa. **Decisão em 22/12/2026: A.**
 **Decisão em 22/12/2026:** cinco PRs em sequência, cada um deixando `main` funcionando:
 (1) design e specs, (2) base de cartas, (3) itens, locais e regras no servidor, (4) telas,
 (5) offline com dados reais e aceite no celular.
+
+### P10. Dados para comparar cartas
+
+O dono do projeto quer comparar cartas lado a lado para decidir qual entra no deck: duas no celular, mais no
+PC, a partir da própria coleção ou, quando a busca global existir, de qualquer carta. Não há botão para
+adicionar ao deck a partir da comparação neste momento. **Decisão em 22/12/2026: A.**
+
+- **A. Guardar já os dados de jogo na base de cartas (escolhida).** A base nasce completa, e a comparação não
+  depende de uma nova carga.
+- B. Acrescentar os campos só na change da comparação. A base nasce menor, mas exige outra migration e uma
+  nova carga.

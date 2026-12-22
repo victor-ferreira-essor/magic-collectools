@@ -8,7 +8,8 @@ que operar. Esta change entrega o CRUD completo da coleção no PC e no celular.
 
 ## What Changes
 
-- Base de cartas do Scryfall no banco do app, sincronizada em lote e sem passo manual.
+- Base de cartas do Scryfall no banco do app, sincronizada em lote e sem passo manual. Inclui custo de
+  mana, texto de regras e atributos, que a futura comparação de cartas vai usar.
 - CRUD de itens da coleção com todos os atributos (quantidade, edição, acabamento, condição com
   padrão Near Mint, idioma, local de guarda), a partir de uma busca simples por nome.
 - Coleção em tabela ou em grade de imagens, com filtros e ordenação.
@@ -30,5 +31,5 @@ que operar. Esta change entrega o CRUD completo da coleção no PC e no celular.
 - Requisitos entregues como já estão nas specs permanentes: REQ-COL-03, 05, 07 e 08, REQ-INF-05,
   REQ-NF-01 e, com dados reais, REQ-PLA-04 e 05 (CA-PLA-01).
 - Origem: PDF cap. 5 · HU-COL-01..04 · RN-COL-01..08 · CA-COL-01..03; cap. 16 · RN-INF-05.
-- Fora desta change: telas de decks e alocação manual, scan, preços, filtros da busca global,
+- Fora desta change: comparação de cartas, telas de decks e alocação manual, scan, preços, filtros da busca global,
   importação, exportação, amigos.
