@@ -79,6 +79,7 @@ A stack é uma proposta, a confirmar nos designs das changes. A LigaMagic não t
 ```
 magic-collectools/
 ├── README.md                 # este arquivo
+├── AGENTS.md                 # instruções para agentes de IA
 ├── .env.example              # variáveis de ambiente (sem valores reais)
 ├── .gitignore
 ├── Dockerfile                # imagens do app e das migrations
@@ -200,7 +201,7 @@ O navegador só permite instalar o app e usá-lo sem internet em endereços HTTP
 
 > Enquanto o link estiver aberto, qualquer pessoa que o tenha chega à tela de login do seu app. Feche-o ao terminar.
 
-Se o `npm run dev` estiver aberto, pare-o antes: ele usa a mesma porta.
+Se o `npm run dev` estiver aberto, pare-o antes: ele usa a mesma porta. Também dá para pedir a um agente de IA: "rode o app e me mande o link para acessar no celular".
 
 1. No Chrome do Android, abra o link e entre na sua conta. O e-mail de confirmação chega ao Mailpit, em http://localhost:8025 no computador.
 2. Espere aparecer "Coleção disponível sem internet" e, no menu **⋮** do Chrome, toque em **Adicionar à tela inicial** e em **Instalar**.
@@ -287,7 +288,7 @@ As specs em `openspec/specs/` são a fonte da verdade, não o histórico de conv
 
 Validação: rode `openspec validate` antes de considerar uma change pronta.
 
-Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-ai/openspec@latest` ou `brew install openspec`, Node 22.20+), com skills para assistentes de IA — o que permite usar Muse, Claude, Codex e outros no mesmo repo, todos lendo as mesmas specs.
+Ferramentas: CLI do OpenSpec (`openspec init` no repo; `npm install -g @fission-ai/openspec@latest` ou `brew install openspec`, Node 22.20+), com skills para assistentes de IA — o que permite usar Muse, Claude, Codex e outros no mesmo repo, todos lendo as mesmas specs. As regras para esses assistentes estão em [AGENTS.md](AGENTS.md). Para instalar as skills em outra ferramenta, rode `openspec init --tools <ferramenta> --scope global` (por exemplo, `codex` ou `cursor`).
 
 ### Issues e pull requests
 
