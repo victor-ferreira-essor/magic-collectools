@@ -51,7 +51,7 @@ function findCards(text: string, patterns: string[]) {
       "oracleId",
       min("name") AS "name",
       (array_agg("printedName" ORDER BY "lang" = 'pt' DESC, "search" LIKE ${inPrinted} DESC, "releasedAt" DESC)
-        FILTER (WHERE "lang" = 'pt' OR "search" LIKE ${inPrinted}))[1] AS "printedName"
+        FILTER (WHERE "printedName" IS NOT NULL AND ("lang" = 'pt' OR "search" LIKE ${inPrinted})))[1] AS "printedName"
     FROM "card"
     WHERE "search" LIKE ANY (${patterns}) AND NOT "replaced"
     GROUP BY "oracleId"

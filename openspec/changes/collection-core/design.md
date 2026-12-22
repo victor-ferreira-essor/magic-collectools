@@ -75,7 +75,9 @@ guardamos mudaram (um número de versão no código).
 - **Versionada:** `CardSync` guarda a data do arquivo carregado, gravada só no fim. Uma carga
   interrompida é refeita do início, sem prejuízo, porque os lotes podem ser repetidos.
 - **Uma por vez:** a linha de `CardSync` funciona como trava, renovada a cada lote. Se o app parar no meio,
-  ela vence em 2 minutos e a carga recomeça.
+  ela vence em 2 minutos e a carga recomeça. Quem perde a trava para sem gravar mais nada.
+- **Tolera defeitos isolados:** um registro incompleto é pulado, com aviso no log. Acima de 100, a carga
+  falha, porque o formato do arquivo deve ter mudado.
 - **Nada é apagado:** uma carta que saia do Scryfall continua no banco, porque pode estar em uma coleção.
   Se ele trocar o registro de uma impressão por outro, o antigo é marcado como substituído (`replaced`) e sai
   da busca. Sem isso, os dois disputariam a mesma edição, número e idioma, e a carga pararia. Por isso esse

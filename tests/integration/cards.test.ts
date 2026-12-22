@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET as getPrintings } from "@/app/api/cartas/[oracleId]/impressoes/route";
 import { GET as getCards } from "@/app/api/cartas/route";
@@ -66,6 +68,7 @@ describe("sincronização da base de cartas", () => {
   beforeEach(() => {
     scryfall.state.downloads = 0;
     scryfall.state.cut = false;
+    scryfall.state.beforeFile = async () => {};
     scryfall.publish([comum, duasFaces, japones, digital], "2026-12-21T10:00:00.000Z");
   });
 
@@ -129,6 +132,68 @@ describe("sincronização da base de cartas", () => {
     scryfall.state.cut = false;
     expect(await sync()).toBe("loaded");
     expect(await getDb().card.count()).toBe(3);
+  });
+
+  it("grava em lotes e, se parar no meio, completa na tentativa seguinte", async () => {
+    const many = Array.from({ length: 300 }, (_, i) => ({
+      ...comum,
+      id: randomUUID(),
+      oracle_id: randomUUID(),
+      collector_number: String(i),
+    }));
+    scryfall.publish(many, "2026-12-21T10:00:00.000Z");
+    const syncInBatches = () => syncCards({ apiUrl: scryfall.url, now: monday, batchSize: 10 });
+
+    scryfall.state.cut = true;
+    await expect(syncInBatches()).rejects.toThrow();
+    const saved = await getDb().card.count();
+    expect(saved).toBeGreaterThan(0);
+    expect(saved).toBeLessThan(300);
+    expect((await status()).loadedAt).toBeNull();
+
+    scryfall.state.cut = false;
+    expect(await syncInBatches()).toBe("loaded");
+    expect(await getDb().card.count()).toBe(300);
+  });
+
+  it("pula registros com defeito e registros repetidos, sem perder os outros", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const broken = { ...comum, id: randomUUID(), oracle_id: undefined };
+    const incomplete = { ...comum, id: randomUUID(), set_name: undefined };
+    const repeated = { ...comum, collector_number: "999" };
+    scryfall.publish([broken, incomplete, comum, repeated, japones], "2026-12-21T10:00:00.000Z");
+
+    expect(await sync()).toBe("loaded");
+
+    expect(await getDb().card.count()).toBe(2);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^2 /));
+    warn.mockRestore();
+  });
+
+  it("recusa um arquivo com muitos registros com defeito", async () => {
+    const broken = Array.from({ length: 101 }, () => ({ id: randomUUID() }));
+    scryfall.publish([comum, ...broken], "2026-12-21T10:00:00.000Z");
+
+    await expect(sync()).rejects.toThrow(/formato/);
+    expect((await status()).loadedAt).toBeNull();
+  });
+
+  it("para sem gravar se outra carga assumiu e já terminou", async () => {
+    scryfall.state.beforeFile = async () => {
+      const data = { lockedBy: null, lockedUntil: null, loadedAt: after(1) };
+      await getDb().cardSync.update({ where: { id: 1 }, data });
+    };
+
+    await expect(sync()).rejects.toThrow(/outra carga/);
+    expect(await getDb().card.count()).toBe(0);
+    expect(await status()).toMatchObject({ loadedAt: after(1), fileUpdatedAt: null });
+  });
+
+  it("não desfaz a carga de uma versão mais nova do app", async () => {
+    await sync();
+    await getDb().cardSync.update({ where: { id: 1 }, data: { fieldsVersion: 99 } });
+
+    expect(await sync(after(1))).toBe("current");
   });
 
   it("recusa um arquivo sem cartas", async () => {
@@ -232,6 +297,14 @@ describe("busca de cartas por nome", () => {
 
     expect(await searchCards("helice")).toMatchObject([{ printedName: "Hélice de Rayos" }]);
     expect(await searchCards("helix")).toMatchObject([{ printedName: null }]);
+  });
+
+  it("mostra o nome em português mesmo que a edição mais nova não o traga", async () => {
+    const { oracleId } = await save("Lightning Bolt", "Raio");
+    const releasedAt = new Date("2024-02-23");
+    await save("Lightning Bolt", null, { oracleId, lang: "pt", releasedAt });
+
+    expect(await searchCards("lightning")).toMatchObject([{ printedName: "Raio" }]);
   });
 
   it("traz primeiro o nome exato, depois os que começam pelo texto", async () => {

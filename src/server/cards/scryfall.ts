@@ -54,7 +54,10 @@ type RawCard = RawFace & {
   card_faces?: RawFace[];
 };
 
-/** Lê uma linha do arquivo do Scryfall. Devolve `null` se a carta não existe em papel. */
+/**
+ * Lê uma linha do arquivo do Scryfall. Devolve `null` se a carta não existe em papel e lança um erro
+ * se faltar algo que o banco exige.
+ */
 export function parseCard(line: string): CardRow | null {
   const card = JSON.parse(line) as RawCard;
   if (!card.games.includes("paper")) return null;
@@ -72,7 +75,7 @@ export function parseCard(line: string): CardRow | null {
   // Aventuras e cartas divididas têm duas partes, mas uma só imagem.
   const images = card.image_uris ? [card.image_uris] : [front?.image_uris, back?.image_uris];
 
-  return {
+  const row = {
     id: card.id,
     oracleId,
     lang: card.lang,
@@ -95,6 +98,9 @@ export function parseCard(line: string): CardRow | null {
         ? faces.map((face) => toFace(face, card.lang === "en"))
         : null,
   };
+  const missing = Object.entries(row).find(([, value]) => value === undefined);
+  if (missing) throw new Error(`Carta do Scryfall sem ${missing[0]}: ${card.id}`);
+  return row;
 }
 
 function toFace(face: RawFace, english: boolean): CardFace {

@@ -47,4 +47,24 @@ describe("startCardSync", () => {
     expect(await delayAfter(failing)).toBe(HOUR);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("sem rede"));
   });
+
+  it("registra a causa de uma falha de rede", async () => {
+    await delayAfter(async () => {
+      throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+    });
+
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("ENOTFOUND"));
+  });
+
+  it("de um erro do banco, registra só o tipo", async () => {
+    await delayAfter(async () => {
+      const error = new Error("usuário e senha da conexão");
+      error.name = "PrismaClientInitializationError";
+      throw error;
+    });
+
+    const [line] = vi.mocked(console.error).mock.calls[0]!;
+    expect(line).toContain("PrismaClientInitializationError");
+    expect(line).not.toContain("senha");
+  });
 });

@@ -18,6 +18,8 @@ const SCRYFALL_API = "https://api.scryfall.com";
 const HEADERS = { "User-Agent": "card-collection-app/1.0", Accept: "application/json" };
 
 const BATCH_SIZE = 2_000;
+/** Acima disto, o problema não é de um registro ou outro: o formato do arquivo mudou. */
+const MAX_SKIPPED = 100;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -49,12 +51,13 @@ export function startCardSync(sync: () => Promise<SyncResult> = syncCards) {
 export async function syncCards({
   apiUrl = SCRYFALL_API,
   now = new Date(),
-}: { apiUrl?: string; now?: Date } = {}): Promise<SyncResult> {
+  batchSize = BATCH_SIZE,
+}: { apiUrl?: string; now?: Date; batchSize?: number } = {}): Promise<SyncResult> {
   const db = getDb();
   const readStatus = () => db.cardSync.findUnique({ where: { id: 1 } });
   const isCurrent = (status: Awaited<ReturnType<typeof readStatus>>) =>
     status?.loadedAt != null &&
-    status.fieldsVersion === CARD_FIELDS_VERSION &&
+    hasFields(status) &&
     now.getTime() - status.loadedAt.getTime() < 7 * DAY;
 
   if (isCurrent(await readStatus())) return "current";
@@ -67,16 +70,16 @@ export async function syncCards({
     if (isCurrent(status)) return "current";
 
     const file = await findFile(apiUrl);
-    const sameFields = status?.fieldsVersion === CARD_FIELDS_VERSION;
-    if (sameFields && status?.fileUpdatedAt?.getTime() === file.updatedAt.getTime()) {
+    if (hasFields(status) && status?.fileUpdatedAt?.getTime() === file.updatedAt.getTime()) {
       return "current";
     }
 
-    await load(file.url, owner);
-    await db.cardSync.update({
-      where: { id: 1 },
+    await load(file.url, owner, batchSize);
+    const { count } = await db.cardSync.updateMany({
+      where: { id: 1, lockedBy: owner },
       data: { fileUpdatedAt: file.updatedAt, loadedAt: now, fieldsVersion: CARD_FIELDS_VERSION },
     });
+    if (count === 0) throw new LostLockError();
     return "loaded";
   } finally {
     await db.cardSync.updateMany({
@@ -86,7 +89,17 @@ export async function syncCards({
   }
 }
 
-/** Pega ou renova a trava por 2 minutos. O relógio é o do banco, comum a todos os processos. */
+/** Uma versão maior é de um app mais novo, que pode dividir o banco com este durante uma troca. */
+const hasFields = (status: { fieldsVersion: number | null } | null) =>
+  (status?.fieldsVersion ?? 0) >= CARD_FIELDS_VERSION;
+
+class LostLockError extends Error {
+  constructor() {
+    super("outra carga assumiu a base de cartas");
+  }
+}
+
+/** Pega a trava por 2 minutos. O relógio é o do banco, comum a todos os processos. */
 async function lock(owner: string) {
   const changed = await getDb().$executeRaw`
     INSERT INTO "card_sync" ("id", "lockedBy", "lockedUntil")
@@ -94,9 +107,16 @@ async function lock(owner: string) {
     ON CONFLICT ("id") DO UPDATE
     SET "lockedBy" = excluded."lockedBy", "lockedUntil" = excluded."lockedUntil"
     WHERE "card_sync"."lockedBy" IS NULL
-      OR "card_sync"."lockedBy" = excluded."lockedBy"
       OR "card_sync"."lockedUntil" < now()`;
   return changed === 1;
+}
+
+/** Só quem ainda tem a trava a renova: se outra carga assumiu, esta não pode gravar por cima. */
+async function renewLock(owner: string) {
+  const changed = await getDb().$executeRaw`
+    UPDATE "card_sync" SET "lockedUntil" = now() + interval '2 minutes'
+    WHERE "id" = 1 AND "lockedBy" = ${owner}`;
+  if (changed === 0) throw new LostLockError();
 }
 
 async function findFile(apiUrl: string) {
@@ -110,24 +130,35 @@ async function findFile(apiUrl: string) {
   return { url: file.jsonl_download_uri, updatedAt: new Date(file.updated_at) };
 }
 
-async function load(url: string, owner: string) {
+async function load(url: string, owner: string, batchSize: number) {
   let total = 0;
+  let skipped = 0;
   let batch = new Map<string, CardRow>();
 
   async function flush() {
-    if (!(await lock(owner))) throw new Error("outra carga assumiu a base de cartas");
-    await saveCards([...batch.values()]);
+    await renewLock(owner);
+    // O comando de gravação não aceita o mesmo id duas vezes.
+    await saveCards([...new Map([...batch.values()].map((card) => [card.id, card])).values()]);
     total += batch.size;
     batch = new Map();
   }
 
   for await (const line of readLines(url)) {
-    const card = parseCard(line);
+    let card: CardRow | null;
+    try {
+      card = parseCard(line);
+    } catch {
+      // Um registro com defeito não pode impedir a carga dos outros.
+      if (++skipped > MAX_SKIPPED) throw new Error("o formato das cartas do Scryfall mudou");
+      continue;
+    }
     if (!card) continue;
     batch.set([card.setCode, card.collectorNumber, card.lang].join("|"), card);
-    if (batch.size === BATCH_SIZE) await flush();
+    if (batch.size === batchSize) await flush();
   }
   if (batch.size > 0) await flush();
+  if (skipped > 0)
+    console.warn(`${skipped} cartas do Scryfall vieram com defeito e foram puladas.`);
   if (total === 0) throw new Error("o arquivo do Scryfall veio sem cartas");
 }
 
@@ -153,7 +184,6 @@ async function* readLines(url: string) {
 
 /** Grava um lote inteiro ou nada. Linhas iguais às do banco não são regravadas. */
 async function saveCards(cards: CardRow[]) {
-  const db = getDb();
   const json = JSON.stringify(cards);
   const rows = Prisma.sql`json_to_recordset(${json}::json) AS "row" (
     "id" uuid, "oracleId" uuid, "lang" text, "name" text, "printedName" text, "setCode" text,
@@ -162,17 +192,18 @@ async function saveCards(cards: CardRow[]) {
     "faces" jsonb
   )`;
 
-  await db.$transaction([
-    // Libera a edição, o número e o idioma que passaram a outro registro.
-    db.$executeRaw`
+  await getDb().$transaction(
+    async (db) => {
+      // Libera a edição, o número e o idioma que passaram a outro registro.
+      await db.$executeRaw`
       UPDATE "card" SET "replaced" = true
       FROM ${rows}
       WHERE "card"."setCode" = "row"."setCode"
         AND "card"."collectorNumber" = "row"."collectorNumber"
         AND "card"."lang" = "row"."lang"
         AND "card"."id" <> "row"."id"
-        AND NOT "card"."replaced"`,
-    db.$executeRaw`
+        AND NOT "card"."replaced"`;
+      await db.$executeRaw`
       INSERT INTO "card" (
         "id", "oracleId", "lang", "name", "printedName", "setCode", "setName", "collectorNumber",
         "releasedAt", "rarity", "typeLine", "finishes", "imageStatus", "imageUrl", "imageBackUrl",
@@ -188,12 +219,17 @@ async function saveCards(cards: CardRow[]) {
         "imageStatus" = excluded."imageStatus", "imageUrl" = excluded."imageUrl",
         "imageBackUrl" = excluded."imageBackUrl", "search" = excluded."search",
         "faces" = excluded."faces", "replaced" = excluded."replaced"
-      WHERE ("card".*) IS DISTINCT FROM (excluded.*)`,
-  ]);
+      WHERE ("card".*) IS DISTINCT FROM (excluded.*)`;
+    },
+    // O padrão de 5 s é curto para um lote em disco lento. Menor que o prazo da trava.
+    { timeout: MINUTE },
+  );
 }
 
-/** Erros do banco podem citar dados da conexão; deles, só o tipo vai para o log. */
+/** Erros do banco podem citar dados da conexão; deles, só o tipo vai para o log. Os de rede têm a causa à parte. */
 function describe(error: unknown) {
   if (!(error instanceof Error)) return "erro desconhecido";
-  return error.name.startsWith("Prisma") ? error.name : error.message;
+  if (error.name.startsWith("Prisma")) return error.name;
+  const code = (error.cause as { code?: string } | undefined)?.code;
+  return code ? `${error.message} (${code})` : error.message;
 }
