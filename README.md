@@ -18,6 +18,7 @@ A ideia é simples: **organizar no PC, escanear no celular**. Nenhuma tarefa ess
 - **Scan pela câmera:** modo contínuo, como no Manabox — mostrar a carta para a câmera, sem clicar em botão para fotografar. O app identifica a carta, dá feedback sonoro e visual e adiciona; aí mostra-se a carta seguinte. Correção na hora se identificar errado, com desfazer do último lote. As fotos capturadas pela câmera **não são salvas**; só são usadas as imagens oficiais das cartas, em alta qualidade, via API (Scryfall e fontes como Moxfield).
 - **Preço:** preço atual de cada carta na **LigaMagic, em R$**, com data e fonte, e valor total estimado da coleção e de cada deck. Scryfall como fallback. **Não** são guardados preços pagos e **não** há alertas de preço.
 - **Busca:** busca global em todas as cartas de Magic (via Scryfall), com filtros de nome, edição, tipo, cor, custo de mana e raridade, e opção de adicionar a carta encontrada à coleção e/ou a um deck; e busca só nas cartas da coleção.
+- **Comparação:** ver cartas lado a lado, duas no celular e mais no PC, para decidir qual entra no deck.
 - **Importação e exportação:** importar a coleção do Manabox via CSV e importar listas prontas de decks (Moxfield, Archidekt, Manabox ou texto). Exportar coleção e decks em CSV/JSON a qualquer momento.
 - **Plataforma:** PC via navegador; celular via app instalado (PWA) ou via navegador — no navegador do celular pode não ter todas as funcionalidades do app instalado. Scan via câmera no app instalado é imprescindível (critério de aceite do MVP). Offline: visualizar a coleção, ver as imagens das cartas e buscar na coleção. **APK Android depois do MVP** (decisão de 21/12/2026: PWA no MVP, APK depois, com a arquitetura preparada desde o início).
 
@@ -41,6 +42,7 @@ A ideia é simples: **organizar no PC, escanear no celular**. Nenhuma tarefa ess
 | Scan contínuo no app instalado | Sim | Sim |
 | Preço LigaMagic em R$ e totais | Sim | Sim |
 | Busca na coleção e busca global | Sim | Sim |
+| Comparar cartas lado a lado | Sim | Sim |
 | Importação Manabox CSV e listas de decks | Sim | Sim |
 | Exportação CSV/JSON | Sim | Sim |
 | PC via navegador / PWA no celular | Sim | Sim |
@@ -112,6 +114,7 @@ magic-collectools/
     └── changes/              # changes do MVP (proposal + tasks + deltas de spec)
         ├── archive/          # changes concluídas, como a mvp-foundation
         ├── collection-core/
+        ├── card-comparison/
         ├── decks-allocation/
         ├── scan-continuous/
         ├── pricing-ligamagic/

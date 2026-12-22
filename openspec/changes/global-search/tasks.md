@@ -16,6 +16,10 @@
 - [ ] 3.1 Modo "só na minha coleção" (CA-BUS-03).
 - [ ] 3.2 Busca na coleção offline a partir dos dados locais.
 
-## 4. Validação
+## 4. Comparação de cartas
 
-- [ ] 4.1 Rodar `openspec validate`.
+- [ ] 4.1 Na comparação, oferecer "Minha coleção" e "Todas as cartas" ao adicionar uma carta (REQ-CMP-06). Verificar: comparar uma carta da coleção com outra que o usuário não possui.
+
+## 5. Validação
+
+- [ ] 5.1 Rodar `openspec validate`.
